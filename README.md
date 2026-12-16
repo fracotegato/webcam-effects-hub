@@ -61,14 +61,14 @@ hub configuration (`try: import hub_config`), falling back to the original const
 blocks the 33 ms video loop.
 
 ## Switching mode without closing the app
-Inside the preview window of **VanishCam** and **GTA Webcam**: `N` next mode, `B` previous mode, `1`-`9` pick a mode
+Inside the preview window of **VanishCam**, **GTA Webcam** and **Webcam Memes**: `N` next mode, `B` previous mode, `1`-`9` pick a mode
 directly (VanishCam: 1=normal, 2=naruto, 3=particles, 4=goku, 5=itachi; GTA: 1=wasted, 2=wanted, 3=vice, 4=vice_local,
-only the ones that are ready - VICE AI needs an OpenAI key, VICE Locale its GPU runtime; in VICE Locale the digits stay
+Memes: 1=meme, 2=gojo, 3=sukuna; GTA only the ones that are ready - VICE AI needs an OpenAI key, VICE Locale its GPU runtime; in VICE Locale the digits stay
 the strength keys, use `N`/`B` there). The webcam, the OBS virtual camera and (VanishCam) the captured background and the
 fullscreen choice are kept, so the feed to Teams/Zoom/OBS never drops; only the effect's models are rebuilt, which
-pauses the picture for about 0.2-0.7 s (the last frame is repeated meanwhile). Implemented in the forks:
+pauses the picture for about 0.2-1 s (the last frame is repeated meanwhile). Implemented in the forks:
 `vanish_webcam/vanish_cam.py` (`next_mode_for_key`, a session shared by `run()` and `run_camera()`) and
-`gta_webcam_effects/mode_switch.py`.
+`gta_webcam_effects/mode_switch.py`, `webcam_memes/mode_switch.py`.
 
 CrowVanishCam: the hand-seal worker (`AsyncHandSeal`) no longer analyses a still, handless scene back to back (it was
 about one core); on a recorded 25 s clip it dropped from 103% to 57% of a core with identical results.
