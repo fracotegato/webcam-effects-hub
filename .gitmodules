@@ -1,0 +1,12 @@
+[submodule "apps/vanish_webcam"]
+	path = apps/vanish_webcam
+	url = https://github.com/fracotegato/vanish_webcam.git
+[submodule "apps/webcam_memes"]
+	path = apps/webcam_memes
+	url = https://github.com/fracotegato/webcam_memes.git
+[submodule "apps/gta_webcam_effects"]
+	path = apps/gta_webcam_effects
+	url = https://github.com/fracotegato/gta_webcam_effects.git
+[submodule "apps/Itachi-Genjutsu--Utakata"]
+	path = apps/Itachi-Genjutsu--Utakata
+	url = https://github.com/fracotegato/Itachi-Genjutsu--Utakata.git

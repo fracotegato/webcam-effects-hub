@@ -1,0 +1,58 @@
+{
+  "python": "3",
+  "apps": {
+    "vanish": {
+      "name": "VanishCam",
+      "dir": "vanish_webcam",
+      "upstream": "https://github.com/Nicovic17/vanish_webcam",
+      "entry": "vanish_cam.py",
+      "requirements": "requirements.txt",
+      "mute": "vanish_sound",
+      "shortcuts": [
+        {"name": "VanishCam (menu)",    "args": [],                      "icon": "menu.ico"},
+        {"name": "VanishCam - Normal",  "args": ["--mode", "normal"],    "icon": "normal.ico"},
+        {"name": "VanishCam - Naruto",  "args": ["--mode", "naruto"],    "icon": "naruto.ico"},
+        {"name": "VanishCam - Particles","args": ["--mode", "particles"],"icon": "particles.ico"},
+        {"name": "VanishCam - Goku",    "args": ["--mode", "goku"],      "icon": "goku.ico"},
+        {"name": "VanishCam - Itachi",  "args": ["--mode", "itachi"],    "icon": "itachi.ico"}
+      ]
+    },
+    "memes": {
+      "name": "Webcam Memes",
+      "dir": "webcam_memes",
+      "upstream": "https://github.com/Nicovic17/webcam_memes",
+      "entry": "run3.py",
+      "requirements": "requirements.txt",
+      "mute": "vanish_sound",
+      "shortcuts": [
+        {"name": "Webcam Memes (Memes - Gojo - Sukuna)", "args": [], "icon": "memes.ico"}
+      ]
+    },
+    "gta": {
+      "name": "GTA Webcam Effects",
+      "dir": "gta_webcam_effects",
+      "upstream": "https://github.com/Nicovic17/gta_webcam_effects",
+      "entry": "gta.py",
+      "requirements": "requirements.txt",
+      "mute": "vanish_sound",
+      "shortcuts": [
+        {"name": "GTA Webcam (menu)",   "args": [],                    "icon": "gta.ico"},
+        {"name": "GTA Webcam - Wasted", "args": ["--mode", "wasted"],  "icon": "wasted.ico"},
+        {"name": "GTA Webcam - Wanted", "args": ["--mode", "wanted"],  "icon": "wanted.ico"}
+      ]
+    },
+    "crow": {
+      "name": "CrowVanishCam (Itachi Genjutsu)",
+      "dir": "Itachi-Genjutsu--Utakata",
+      "upstream": "https://github.com/JeetInTech/Itachi-Genjutsu--Utakata",
+      "entry": "main.py",
+      "requirements": "requirements.txt",
+      "mute": null,
+      "args": ["--no-sound"],
+      "shortcuts": [
+        {"name": "CrowVanishCam (Itachi Genjutsu)", "args": [], "icon": "crow.ico"}
+      ]
+    }
+  },
+  "pip_replace": {"pygame": "pygame-ce"}
+}
