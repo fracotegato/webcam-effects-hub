@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam Effects Hub - tutorial</title>
+<meta name="description" content="Install and use Webcam Effects Hub: four webcam-effect apps behind one panel, switching effects live without dropping your Teams, Zoom or OBS picture.">
+<meta name="theme-color" content="#14171b">
+<link rel="icon" href="img/hub.png">
+<style>
+:root{
+  --bg:#14171b; --surface:#1d2127; --surface2:#262c34; --line:#38414b; --text:#e9eef1; --muted:#a3b2ba;
+  --green:#78dc96; --amber:#ffbe3c; --red:#ff6b6b; --blue:#6cb6ff; --radius:12px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue)} a:hover{color:#9ccdff}
+img{max-width:100%;height:auto}
+code,kbd,pre{font-family:var(--mono)}
+code{background:var(--surface2);padding:.1em .4em;border-radius:5px;font-size:.9em}
+kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .45em;font-size:.85em}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.9rem;margin-top:0}
+h3{font-size:1.15rem}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.lead{color:var(--muted);font-size:1.1rem;max-width:68ch}
+.muted{color:var(--muted)}
+nav{position:sticky;top:0;z-index:20;background:rgba(20,23,27,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav b{display:flex;align-items:center;gap:8px;margin-right:auto}
+nav img{width:26px;height:26px;border-radius:6px}
+nav a{color:var(--muted);text-decoration:none;font-size:.92rem}
+nav a:hover{color:var(--text)}
+.btn{display:inline-block;padding:.7em 1.2em;border-radius:10px;background:var(--green);color:#0d1f14;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
+.btn:hover{background:#95ecb0;color:#0d1f14}
+.btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn.alt:hover{background:#2f3741;color:var(--text)}
+.hero{padding:56px 0 40px;border:0}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:.35em}
+.hero h1 span{color:var(--green)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
+.shot{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#1a1d22}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card p{margin:.3em 0 0;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-1px}
+.tabs button{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:.6em 1em;cursor:pointer;font:inherit;font-size:.95rem}
+.tabs button[aria-selected=true]{background:var(--surface2);color:var(--text);box-shadow:inset 0 2px 0 var(--green)}
+.tabpanel{background:var(--surface2);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);padding:20px}
+.tabpanel[hidden]{display:none}
+.codebox{position:relative;background:#0f1215;border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow-x:auto}
+.codebox pre{margin:0;padding:14px 84px 14px 14px;white-space:pre-wrap;word-break:break-all;font-size:.9rem}
+.copy{position:absolute;top:8px;right:8px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:.25em .7em;cursor:pointer;font-size:.8rem}
+.copy:hover{background:#2f3741}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding:0 0 0 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--green);color:#0d1f14;font-weight:700;display:grid;place-items:center}
+.note{border-left:4px solid var(--amber);background:rgba(255,190,60,.08);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.tablewrap td img{width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-right:8px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin:10px 0}
+summary{cursor:pointer;padding:14px 0;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details p{margin-top:0}
+/* annotated screenshot */
+.annot{position:relative}
+.annot .b{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--amber);color:#201400;font-weight:800;font-size:.85rem;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(20,23,27,.8)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:grid;grid-template-columns:30px 1fr;gap:10px}
+.legend b.n{width:26px;height:26px;border-radius:50%;background:var(--amber);color:#201400;display:grid;place-items:center;font-size:.85rem}
+.gloss{font-size:.9rem;color:var(--muted)}
+/* demo */
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.demohead{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--surface2);color:var(--muted);border:0;padding:.5em .9em;cursor:pointer;font:inherit;font-size:.9rem}
+.seg button[aria-pressed=true]{background:var(--green);color:#0d1f14;font-weight:700}
+.demogrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.demogrid{grid-template-columns:1fr}}
+.stagebox{display:grid;gap:10px;align-content:start}
+.tile{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#2b3a46,#1b242c);border:1px solid var(--line)}
+.tile .who{position:absolute;left:10px;bottom:8px;font-size:.78rem;background:rgba(0,0,0,.55);padding:.15em .6em;border-radius:6px;z-index:9}
+.tile .nosig{position:absolute;inset:0;display:none;place-items:center;background:#0a0c0e;color:var(--red);z-index:10;font-weight:700;text-align:center}
+.tile.dropped .nosig{display:grid}
+.person{position:absolute;inset:0;width:100%;height:100%}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx *{position:absolute}
+.fx>div{display:none;inset:0}
+.fx .cap,.fx .stars,.fx .emo{display:none}
+.tile[data-fx=normal] .fig{animation:vanish 3.6s ease-in-out infinite}
+@keyframes vanish{0%,15%{opacity:1}45%,70%{opacity:0}95%,100%{opacity:1}}
+.tile[data-fx=naruto] .smoke{display:block}
+.tile[data-fx=naruto] .smoke i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#cfd6da 55%,transparent 70%);left:33%;top:25%;animation:puff 3s ease-out infinite}
+.tile[data-fx=naruto] .smoke i:nth-child(2){left:18%;top:38%;animation-delay:.25s}
+.tile[data-fx=naruto] .smoke i:nth-child(3){left:48%;top:38%;animation-delay:.5s}
+@keyframes puff{0%{transform:scale(.1);opacity:0}25%{opacity:1}100%{transform:scale(1.8);opacity:0}}
+.tile[data-fx=particles] .dots{display:block}
+.tile[data-fx=particles] .dots i{width:7px;height:7px;border-radius:2px;animation:drift 2.1s linear infinite}
+@keyframes drift{from{transform:translateX(0);opacity:1}to{transform:translateX(180px) translateY(-30px) rotate(200deg);opacity:0}}
+.tile[data-fx=goku]{box-shadow:inset 0 0 70px rgba(255,160,0,.65)}
+.tile[data-fx=goku] .lines{display:block}
+.tile[data-fx=goku] .lines i{height:2px;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:zip .6s linear infinite}
+@keyframes zip{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+.tile[data-fx=itachi]{box-shadow:inset 0 0 90px rgba(200,0,30,.7)}
+.tile[data-fx=crow]{box-shadow:inset 0 0 90px rgba(120,0,20,.8)}
+.tile[data-fx=itachi] .crows,.tile[data-fx=crow] .crows{display:block}
+.tile[data-fx=itachi] .crows i,.tile[data-fx=crow] .crows i{width:16px;height:7px;background:#0b0b0d;border-radius:70% 70% 0 0;animation:fly 2.4s ease-in-out infinite}
+@keyframes fly{from{transform:translate(0,0) scaleY(1)}50%{transform:translate(120px,-40px) scaleY(-1)}to{transform:translate(260px,-10px) scaleY(1);opacity:0}}
+.tile[data-fx=meme] .emo{display:block;right:14%;top:12%;font-size:2.6rem;animation:pop 1.4s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(.9) rotate(-6deg)}50%{transform:scale(1.15) rotate(6deg)}}
+.tile[data-fx=gojo]{box-shadow:inset 0 0 80px rgba(120,80,255,.7)}
+.tile[data-fx=gojo] .rings{display:block}
+.tile[data-fx=gojo] .rings i{left:50%;top:44%;border:2px solid #b9a6ff;border-radius:50%;width:20px;height:20px;animation:ring 2.2s ease-out infinite}
+.tile[data-fx=gojo] .rings i:nth-child(2){animation-delay:.7s}
+.tile[data-fx=gojo] .rings i:nth-child(3){animation-delay:1.4s}
+@keyframes ring{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.tile[data-fx=sukuna]{box-shadow:inset 0 0 80px rgba(220,30,30,.6)}
+.tile[data-fx=sukuna] .slash{display:block}
+.tile[data-fx=sukuna] .slash i{height:3px;width:70%;background:#ff3b3b;transform-origin:left;animation:cut 1.2s ease-out infinite}
+@keyframes cut{from{transform:rotate(var(--a)) scaleX(0)}40%{transform:rotate(var(--a)) scaleX(1);opacity:1}to{transform:rotate(var(--a)) scaleX(1);opacity:0}}
+.tile[data-fx=wasted] .person{filter:grayscale(1) contrast(1.1)}
+.tile[data-fx=wasted] .cap{display:block;left:0;right:0;top:38%;text-align:center;font:900 2.2rem/1 system-ui;color:var(--red);letter-spacing:.08em;text-shadow:0 2px 0 #000;background:rgba(0,0,0,.55);padding:.2em 0}
+.tile[data-fx=wanted] .stars{display:block;left:0;right:0;top:10%;text-align:center;font-size:1.7rem;color:var(--amber);animation:blink 1s steps(2) infinite}
+.tile[data-fx=wanted] .cap{display:block;left:0;right:0;bottom:16%;text-align:center;font:900 1.4rem/1 system-ui;color:#fff;letter-spacing:.1em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.tl{display:flex;gap:2px;height:22px;overflow:hidden}
+.tl i{flex:1;min-width:2px;background:var(--green);border-radius:1px}
+.tl i.gap{background:var(--red)}
+.tlcap{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.minipanel{display:grid;gap:10px;align-content:start}
+.mp-status{font-size:.95rem}
+.mp-status b{color:var(--green)}
+.mp-status .st{color:var(--amber)}
+.mp-row{display:flex;gap:10px;flex-wrap:wrap}
+.mp-row button,.fxcard{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit}
+.mp-row button{padding:.5em .8em;font-size:.88rem}
+.mp-row button.on{border-color:var(--green);background:rgba(120,220,150,.14)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.col h4{margin:0 0 6px;font-size:.78rem;color:var(--muted);font-weight:600}
+.fxcard{display:flex;gap:8px;align-items:center;width:100%;padding:6px 8px;margin-bottom:6px;text-align:left;font-size:.9rem}
+.fxcard img{width:30px;height:30px;border-radius:6px}
+.fxcard small{display:block;color:var(--muted);font-size:.72rem}
+.fxcard.active{border-color:var(--green);background:rgba(120,220,150,.14)}
+.fxcard.starting{border-color:var(--amber)}
+.fxcard:focus-visible,.mp-row button:focus-visible,.seg button:focus-visible,.tabs button:focus-visible,.btn:focus-visible,.copy:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.bar[hidden]{display:none}
+.bar i{display:block;height:100%;width:0;background:var(--amber)}
+.log{font:.8rem/1.5 var(--mono);color:var(--muted);background:#0f1215;border:1px solid var(--line);border-radius:8px;padding:8px 10px;height:112px;overflow:auto}
+.log div b{color:var(--text)}
+.appwin{display:none;border:1px solid var(--line);border-radius:8px;background:#0f1215;padding:6px 10px;font-size:.8rem;color:var(--muted)}
+.appwin.show{display:block}
+.fig-demo{fill:#5d6d79}
+.diagram{width:100%;height:auto}
+.diagram text{fill:var(--text);font:13px system-ui}
+.diagram .s{fill:var(--muted);font-size:11.5px}
+.diagram rect{fill:var(--surface2);stroke:var(--line)}
+.diagram .hubbox{fill:rgba(120,220,150,.09);stroke:var(--green)}
+.diagram path{stroke:var(--muted);fill:none;stroke-width:1.6}
+.diagram .a{fill:var(--muted);stroke:none}
+footer{padding:36px 0 60px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <b><img src="img/hub.png" alt="">Webcam Effects Hub</b>
+    <a href="#install">Install</a><a href="#use">Use it</a><a href="#demo">Demo</a><a href="#effects">Effects</a>
+    <a href="#how">How it works</a><a href="#config">Settings</a><a href="#help">Help</a>
+    <a href="https://github.com/fracotegato/webcam-effects-hub">GitHub</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <h1>Four webcam-effect apps.<br><span>One panel. No dropped picture.</span></h1>
+  <p class="lead">Webcam Effects Hub installs VanishCam, Webcam Memes, GTA Webcam Effects and CrowVanishCam in one go and puts them behind a single always-open panel.
+  Switch from Naruto smoke to a WASTED screen in a click, <b>while Teams, Zoom or OBS keep receiving a live picture</b>.</p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/fracotegato/webcam-effects-hub/releases/latest/download/WebcamEffectsHub-Setup.exe">Download Setup.exe</a>
+    <a class="btn alt" href="https://github.com/fracotegato/webcam-effects-hub/releases/latest/download/webcam-effects-hub-portable.zip">Portable .zip</a>
+    <a class="btn alt" href="#demo">Try the demo</a>
+  </div>
+  <p class="muted" style="margin:6px 0 26px">Windows 10/11 &middot; any webcam &middot; about 1.7&nbsp;GB of Python libraries &middot; free</p>
+  <div class="shot"><img src="img/panel-switching.png" width="940" height="606" alt="The hub panel: one card per effect, the active effect in green and the next one starting in amber"></div>
+  <p class="muted" style="font-size:.9rem">The real panel, rendered from the app's own code. Cards are grouped by app; green = showing now, amber = starting.</p>
+</header>
+
+<section id="why"><div class="wrap">
+  <h2>What you get</h2>
+  <div class="grid g3">
+    <div class="card"><h3>One camera for everything</h3><p>The panel owns your webcam and the <em>OBS Virtual Camera</em>. In Teams, Zoom, Meet or OBS you pick <code>OBS Virtual Camera</code> once and never touch it again.</p></div>
+    <div class="card"><h3>Switch without a gap</h3><p>Changing effect, even to another app, keeps the previous picture on screen until the new one delivers its first frame. Measured with the real webcam: output stays at 30&nbsp;fps, longest gap 38&nbsp;ms.</p></div>
+    <div class="card"><h3>Built to run for hours</h3><p>A stuck camera read is detected and the camera is reopened by itself, a hung effect is restarted, and 1080p/30&nbsp;fps is kept constant for every app.</p></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>1. Install</h2>
+  <p class="lead">Pick whichever is easiest. All of them end the same way: a <b>Webcam Effects Hub</b> shortcut on your Desktop.</p>
+  <div class="tabs" role="tablist" aria-label="Install method">
+    <button role="tab" aria-selected="true" aria-controls="t1" id="b1">One line (recommended)</button>
+    <button role="tab" aria-selected="false" aria-controls="t2" id="b2">Setup.exe</button>
+    <button role="tab" aria-selected="false" aria-controls="t3" id="b3">Portable .zip</button>
+    <button role="tab" aria-selected="false" aria-controls="t4" id="b4">git clone</button>
+  </div>
+  <div class="tabpanel" id="t1" role="tabpanel" aria-labelledby="b1">
+    <p>Open <b>PowerShell</b> (Start menu, type <code>powershell</code>) and paste:</p>
+    <div class="codebox"><pre>irm https://raw.githubusercontent.com/fracotegato/webcam-effects-hub/main/install.ps1 | iex</pre><button class="copy">Copy</button></div>
+    <p class="muted">Works with or without git. The script is short and readable: <a href="https://github.com/fracotegato/webcam-effects-hub/blob/main/install.ps1">install.ps1</a>.</p>
+  </div>
+  <div class="tabpanel" id="t2" role="tabpanel" aria-labelledby="b2" hidden>
+    <p><a class="btn" href="https://github.com/fracotegato/webcam-effects-hub/releases/latest/download/WebcamEffectsHub-Setup.exe">Download WebcamEffectsHub-Setup.exe</a></p>
+    <p>Double-click it. It downloads the hub into <code>%LOCALAPPDATA%\Webcam Effects Hub</code> and runs the setup. Running it again updates the hub and keeps your apps and settings.</p>
+    <div class="note">The file is not code-signed, so Windows SmartScreen may warn. Choose <b>More info &rarr; Run anyway</b>, or use the zip or the one-liner, which avoid the warning.</div>
+  </div>
+  <div class="tabpanel" id="t3" role="tabpanel" aria-labelledby="b3" hidden>
+    <p><a class="btn" href="https://github.com/fracotegato/webcam-effects-hub/releases/latest/download/webcam-effects-hub-portable.zip">Download webcam-effects-hub-portable.zip</a></p>
+    <p>Unzip it anywhere (the folder is self-contained), then double-click <code>setup.bat</code>. The zip is 1&nbsp;MB because it only contains the hub; the apps are downloaded during setup.</p>
+  </div>
+  <div class="tabpanel" id="t4" role="tabpanel" aria-labelledby="b4" hidden>
+    <div class="codebox"><pre>git clone --recurse-submodules https://github.com/fracotegato/webcam-effects-hub
+cd webcam-effects-hub
+.\setup.bat</pre><button class="copy">Copy</button></div>
+    <p class="muted">The four apps are git submodules pointing at forks, so <code>git pull</code> plus <code>git submodule update</code> updates everything.</p>
+  </div>
+
+  <h3 style="margin-top:34px">What the setup does</h3>
+  <ol class="steps">
+    <li><b>Python 3.14</b> &ndash; used if present, otherwise installed with <code>winget</code> (Windows may ask for permission).</li>
+    <li><b>OBS Virtual Camera</b> &ndash; checked; if missing, OBS Studio is installed with <code>winget</code> because it registers the virtual camera.</li>
+    <li><b>The four apps</b> &ndash; fetched from the forks (git submodules, or a zip download when there is no git).</li>
+    <li><b>One environment per app</b> &ndash; each app pins different library versions, so each gets its own (about 1.7&nbsp;GB in total, several minutes the first time).</li>
+    <li><b>Desktop shortcut</b> &ndash; <em>Webcam Effects Hub</em>, with an icon.</li>
+    <li><b>Health check</b> &ndash; <code>python hub.py doctor</code> prints OK/FAIL for every part. Add <code>--camera</code> to test the webcam too.</li>
+  </ol>
+  <p class="muted">Run <code>setup.bat</code> again any time to repair or update. To uninstall, delete the folder and the shortcut.</p>
+</div></section>
+
+<section id="use"><div class="wrap">
+  <h2>2. Use it</h2>
+  <ol class="steps">
+    <li><b>Open <em>Webcam Effects Hub</em></b> from the Desktop (or run <code>start.bat</code>). The panel opens and starts showing your plain camera.</li>
+    <li><b>In your meeting app, choose <code>OBS Virtual Camera</code></b> as the camera. Do this once. If OBS Studio itself is open, stop its own <em>Start Virtual Camera</em> first; only one program can feed it.</li>
+    <li><b>Click an effect card</b> (or press its key). The panel shows what is on air. Trigger the effect with your hands or with <kbd>Space</kbd>, see <a href="#effects">Effects</a>.</li>
+    <li><b>Hide the preview windows</b> with <kbd>P</kbd> when you do not need them. The effect keeps running and keeps feeding the call.</li>
+  </ol>
+
+  <h3 style="margin-top:34px">The panel, piece by piece</h3>
+  <div class="grid g2" style="align-items:start">
+    <div class="shot annot">
+      <img src="img/panel-effect.png" width="940" height="606" alt="Panel with VanishCam Goku active">
+      <span class="b" style="left:30%;top:9.5%">1</span>
+      <span class="b" style="left:71%;top:14%">2</span>
+      <span class="b" style="left:97%;top:14%">3</span>
+      <span class="b" style="left:22.5%;top:24%">4</span>
+      <span class="b" style="left:97%;top:87%">5</span>
+      <span class="b" style="left:62%;top:93.5%">6</span>
+    </div>
+    <div>
+      <ul class="legend">
+        <li><b class="n">1</b><span><b>What is on air.</b> The effect being sent to OBS Virtual Camera. While another one starts, you also see <em>starting&hellip;</em> in amber.</span></li>
+        <li><b class="n">2</b><span><b>Plain camera</b> (key <kbd>0</kbd>): no effect, just your webcam.</span></li>
+        <li><b class="n">3</b><span><b>Preview ON/OFF</b> (key <kbd>P</kbd>): shows or hides the effect windows. They keep running hidden.</span></li>
+        <li><b class="n">4</b><span><b>Effect cards</b>, one column per app. Click, or press the small key under the name (<kbd>1</kbd>&ndash;<kbd>9</kbd>, then <kbd>A</kbd>, <kbd>B</kbd>).</span></li>
+        <li><b class="n">5</b><span><b>Send key to the active effect</b>: <kbd>Space</kbd>, <kbd>V</kbd>, <kbd>R</kbd>, <kbd>M</kbd>, <kbd>F</kbd>, <kbd>L</kbd>. They reach the effect even with its window hidden.</span></li>
+        <li><b class="n">6</b><span><b>Status</b>: OBS device and fps, camera fps, and whether the output is the effect or the camera. Errors show here.</span></li>
+      </ul>
+      <p class="gloss" style="margin-top:16px"><b>Panel labels are in Portuguese today.</b> A mostrar = showing &middot; a iniciar = starting &middot; ATIVO = active &middot; Camara direta (sem efeito) = plain camera &middot; Pre-visualizacao = preview &middot; Enviar tecla ao efeito ativo = send key to the active effect &middot; saida = output.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+  <h2>3. Try it here</h2>
+  <p class="lead">A simulation that runs in your browser (no camera, no download) to show how switching behaves. The effects are stylised; the real ones are drawn on your webcam.</p>
+  <div class="demo" id="demo-app">
+    <div class="demohead">
+      <div class="seg" role="group" aria-label="Which setup to simulate">
+        <button id="m-hub" aria-pressed="true">With the Hub</button>
+        <button id="m-solo" aria-pressed="false">Apps on their own</button>
+      </div>
+      <span class="muted" style="font-size:.88rem" id="modehelp">The panel keeps the camera and OBS output open, so the call never loses the picture.</span>
+    </div>
+    <div class="demogrid">
+      <div class="stagebox">
+        <div class="tile" id="tile" data-fx="camera">
+          <svg class="person" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g class="fig"><circle cx="80" cy="36" r="13" class="fig-demo"/><path d="M44 90c0-20 16-30 36-30s36 10 36 30z" class="fig-demo"/></g>
+          </svg>
+          <div class="fx" aria-hidden="true">
+            <div class="smoke"><i></i><i></i><i></i></div>
+            <div class="dots"></div><div class="lines"></div><div class="crows"></div><div class="rings"><i></i><i></i><i></i></div><div class="slash"></div>
+            <span class="emo">&#x1F44D;</span><span class="stars">&#9733;&#9733;&#9733;</span><span class="cap" id="cap">WASTED</span>
+          </div>
+          <div class="nosig"><div>NO SIGNAL<br><small>the call lost your picture</small></div></div>
+          <span class="who" id="who">What Teams sees: your camera</span>
+        </div>
+        <div class="tl" id="tl" aria-hidden="true"></div>
+        <div class="tlcap"><span id="tlcap">Frames to the call: 30 per second, no gaps</span><span>longest gap so far: <b id="maxgap">0 ms</b></span></div>
+        <div class="appwin" id="appwin">Effect preview window: <b id="appwin-t">-</b> (hidden with <kbd>P</kbd>)</div>
+      </div>
+      <div class="minipanel">
+        <div class="mp-status" id="mp-status"></div>
+        <div class="bar" id="bar" hidden><i></i></div>
+        <div class="mp-row">
+          <button id="b-cam">0 &middot; Plain camera</button>
+          <button id="b-prev" class="on">P &middot; Preview: ON</button>
+        </div>
+        <div class="cols" id="cols"></div>
+        <div class="log" id="log" role="log" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin:12px 0 0">Switching inside the same app is instant. Starting another app takes a few seconds (VanishCam also captures a clean background for 4&nbsp;s). With the hub, the old effect stays on air meanwhile.</p>
+  </div>
+</div></section>
+
+<section id="effects"><div class="wrap">
+  <h2>Effects and how to trigger them</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>App</th><th>Effect</th><th>How to trigger it</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="5">VanishCam</td><td><img src="img/normal.png" alt="">Normal</td><td>Raise index and middle fingers in a <b>V sign</b>: you dissolve into the background (about 3.6&nbsp;s).</td></tr>
+      <tr><td><img src="img/naruto.png" alt="">Naruto</td><td>Bring both <b>palms together</b>, fingers side by side: you vanish in a cloud of smoke.</td></tr>
+      <tr><td><img src="img/particles.png" alt="">Particles</td><td>Same <b>V sign</b>: your silhouette breaks into coloured fragments drifting sideways.</td></tr>
+      <tr><td><img src="img/goku.png" alt="">Goku</td><td>Hold <b>two fingers against your forehead</b> (hold time is asked on start, default 1&nbsp;s) to teleport; repeat to come back.</td></tr>
+      <tr><td><img src="img/itachi.png" alt="">Itachi</td><td>Touch <b>both hands in front of your chest</b>: parts of you turn into flapping crows.</td></tr>
+      <tr><td rowspan="3">Webcam Memes</td><td><img src="img/memes.png" alt="">Meme</td><td>Strike a pose: thumbs up, hand by the ear, prayer hands, pointing at yourself, a T with both hands&hellip; and the matching meme appears over your face.</td></tr>
+      <tr><td><img src="img/memes.png" alt="">Gojo</td><td>A "domain expansion" effect with animated notification cards.</td></tr>
+      <tr><td><img src="img/memes.png" alt="">Sukuna</td><td>The matching domain effect; a hand-position hint is shown while you set up.</td></tr>
+      <tr><td rowspan="2">GTA Webcam</td><td><img src="img/wasted.png" alt="">Wasted</td><td>Press <kbd>Space</kbd>: slow-motion, red <b>WASTED</b> caption and a respawn.</td></tr>
+      <tr><td><img src="img/wanted.png" alt="">Wanted</td><td>Press <kbd>Space</kbd> to start the stars, minimap, scan and WANTED photo.</td></tr>
+      <tr><td>CrowVanishCam</td><td><img src="img/crow.png" alt="">Itachi Genjutsu</td><td>Step out of frame for the 2.5&nbsp;s countdown (clean background), then <b>join your hands at your chest</b> or press <kbd>V</kbd> to vanish into crows; again to return.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin-top:12px">GTA's VICE AI and VICE Local modes appear in the apps but need an OpenAI key or a separate GPU environment, so they are not set up by default. Sound is off by default in every app.</p>
+</div></section>
+
+<section id="keys"><div class="wrap">
+  <h2>Keys</h2>
+  <div class="grid g2">
+    <div class="tablewrap"><table>
+      <thead><tr><th colspan="2">In the hub panel</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>1</kbd>&hellip;<kbd>9</kbd> <kbd>A</kbd> <kbd>B</kbd></td><td>Show that effect (the key is printed on each card)</td></tr>
+        <tr><td><kbd>0</kbd></td><td>Plain camera, no effect</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Show or hide the effect windows</td></tr>
+        <tr><td><kbd>Space</kbd> <kbd>V</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>F</kbd> <kbd>L</kbd></td><td>Sent to the running effect</td></tr>
+        <tr><td><kbd>Q</kbd> / <kbd>Esc</kbd></td><td>Quit and release the camera and the OBS output</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th colspan="2">In an effect window (with the preview visible)</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>N</kbd> / <kbd>B</kbd></td><td>Next / previous mode of the same app, instantly</td></tr>
+        <tr><td><kbd>1</kbd>&hellip;<kbd>9</kbd></td><td>Pick a mode of the same app directly</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>New background (VanishCam) or start the effect (GTA)</td></tr>
+        <tr><td><kbd>V</kbd> / <kbd>R</kbd></td><td>Vanish / reappear</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Fullscreen</td></tr>
+        <tr><td><kbd>Q</kbd> / <kbd>Esc</kbd></td><td>Quit</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="lead">The usual way to run webcam effects is one app per effect, each grabbing the camera and the virtual camera for itself. Switching means closing one and opening another, and your call sees the picture drop. The hub flips that around.</p>
+  <svg class="diagram" viewBox="0 0 940 300" role="img" aria-label="Diagram: the webcam feeds the hub panel, which exchanges frames with the effect apps through shared memory">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="a" d="M0 0L8 4L0 8z"/></marker></defs>
+    <rect x="10" y="118" width="130" height="64" rx="10"/><text x="75" y="146" text-anchor="middle">Webcam</text><text class="s" x="75" y="164" text-anchor="middle">1080p, 30 fps</text>
+    <rect class="hubbox" x="215" y="40" width="270" height="220" rx="12"/>
+    <text x="350" y="72" text-anchor="middle" style="font-weight:700">Hub panel</text>
+    <text class="s" x="350" y="104" text-anchor="middle">owns the camera and the OBS output</text>
+    <text class="s" x="350" y="126" text-anchor="middle">fixed 30 fps pacing, hang watchdog</text>
+    <text class="s" x="350" y="148" text-anchor="middle">each tick it sends the fresh effect frame,</text>
+    <text class="s" x="350" y="166" text-anchor="middle">or else the camera frame</text>
+    <text class="s" x="350" y="206" text-anchor="middle">starts, switches and stops the apps</text>
+    <rect x="590" y="20" width="170" height="52" rx="9"/><text x="675" y="43" text-anchor="middle">VanishCam</text><text class="s" x="675" y="60" text-anchor="middle">own environment</text>
+    <rect x="590" y="86" width="170" height="52" rx="9"/><text x="675" y="109" text-anchor="middle">Webcam Memes</text><text class="s" x="675" y="126" text-anchor="middle">own environment</text>
+    <rect x="590" y="152" width="170" height="52" rx="9"/><text x="675" y="175" text-anchor="middle">GTA Webcam</text><text class="s" x="675" y="192" text-anchor="middle">own environment</text>
+    <rect x="590" y="218" width="170" height="52" rx="9"/><text x="675" y="241" text-anchor="middle">CrowVanishCam</text><text class="s" x="675" y="258" text-anchor="middle">own environment</text>
+    <text class="s" x="850" y="130" text-anchor="middle">one effect on air</text><text class="s" x="850" y="148" text-anchor="middle">at a time; a new one</text><text class="s" x="850" y="166" text-anchor="middle">starts beside the old</text>
+    <path d="M140 150H212" marker-end="url(#ar)"/>
+    <path d="M487 46H587M487 112H587M487 178H587M487 244H587" style="stroke-dasharray:4 3"/>
+    <text class="s" x="537" y="288" text-anchor="middle">frames travel in shared memory</text>
+  </svg>
+  <svg class="diagram" viewBox="0 0 940 84" role="img" aria-label="Hub panel to OBS Virtual Camera to the meeting app" style="margin-top:10px">
+    <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="a" d="M0 0L8 4L0 8z"/></marker></defs>
+    <rect class="hubbox" x="170" y="14" width="170" height="52" rx="10"/><text x="255" y="45" text-anchor="middle">Hub panel</text>
+    <rect x="400" y="14" width="190" height="52" rx="10"/><text x="495" y="38" text-anchor="middle">OBS Virtual Camera</text><text class="s" x="495" y="55" text-anchor="middle">one steady stream</text>
+    <rect x="650" y="14" width="190" height="52" rx="10"/><text x="745" y="38" text-anchor="middle">Teams / Zoom / Meet</text><text class="s" x="745" y="55" text-anchor="middle">or OBS Studio</text>
+    <path d="M340 40H397M590 40H647" marker-end="url(#ar2)"/>
+  </svg>
+
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card"><h3>Switching inside an app</h3><p>The hub sends the app a key press (like <kbd>3</kbd>) and the app rebuilds only the effect. Camera, virtual camera and VanishCam's captured background stay. The picture pauses for 0.2&ndash;1&nbsp;s while models load and the last frame is repeated meanwhile.</p></div>
+    <div class="card"><h3>Switching to another app</h3><p>The new app starts beside the old one. The old effect stays on air until the first frame of the new one arrives; then the hub switches the output and closes the old one. Start-up takes about 1.5&ndash;3&nbsp;s (VanishCam about 7&nbsp;s).</p></div>
+    <div class="card"><h3>Always 30&nbsp;fps</h3><p>The hub, not the apps, decides the rhythm: one frame every 33&nbsp;ms, at the same resolution, aspect ratio and fps for every app. If an app is slow, its last frame is repeated, so Teams never sees variable fps.</p></div>
+    <div class="card"><h3>Self-healing</h3><p>The camera is read on its own thread; if it stops delivering frames it is reopened automatically. An effect with no frames for 30&nbsp;s is restarted (up to 5 times), then dropped back to the plain camera with a message.</p></div>
+  </div>
+  <p class="muted" style="margin-top:16px">Measured with the real 1080p webcam, panel plus all four apps and seven switches: 1647 frames, longest gap 38&nbsp;ms, none above 100&nbsp;ms. Source: <a href="https://github.com/fracotegato/webcam-effects-hub/tree/main/core">core/</a>.</p>
+</div></section>
+
+<section id="config"><div class="wrap">
+  <h2>Settings</h2>
+  <p class="lead">Defaults live in <code>hub.config.json</code> and apply to every app. Put your own values in <code>hub.local.json</code> next to it (ignored by git); you only list what you change.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="codebox"><pre>{
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "camera": { "index": 0, "width": 1920, "height": 1080 },
+  "preview": false
+}</pre><button class="copy">Copy</button></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>width</code>, <code>height</code></td><td>1920&times;1080</td><td>Size every app outputs. Must be even.</td></tr>
+        <tr><td><code>fps</code></td><td>30</td><td>Constant output rate.</td></tr>
+        <tr><td><code>fit</code></td><td>crop</td><td>How a camera of another shape is fitted: <code>crop</code>, <code>letterbox</code> or <code>stretch</code>.</td></tr>
+        <tr><td><code>camera.index</code></td><td>0</td><td>Which webcam (0 is the first).</td></tr>
+        <tr><td><code>camera.width/height</code></td><td>1920&times;1080</td><td>What the webcam is asked for (MJPG keeps 30&nbsp;fps).</td></tr>
+        <tr><td><code>preview</code></td><td>true</td><td>Start with effect windows visible.</td></tr>
+        <tr><td><code>sound</code></td><td>false</td><td>Sound effects (off in every app).</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p class="muted" style="margin-top:12px">On a weaker PC, lower <code>width</code>/<code>height</code>. At 1080p the apps use more CPU than at 540p (from about a third more to roughly double in my measurements), and all of them still held 30&nbsp;fps.</p>
+</div></section>
+
+<section id="help"><div class="wrap">
+  <h2>Troubleshooting</h2>
+  <p>First step for almost anything: run the health check, it names what is wrong.</p>
+  <div class="codebox"><pre>cd "$HOME\webcam-effects-hub"
+.\.venvs\vanish\Scripts\python.exe hub.py doctor --camera</pre><button class="copy">Copy</button></div>
+  <p class="muted">(Use the folder where you installed it; the Setup.exe uses <code>%LOCALAPPDATA%\Webcam Effects Hub</code>.)</p>
+  <details><summary>The panel says the OBS output could not start</summary><p>Only one program can feed the OBS Virtual Camera. Close OBS Studio's own <em>Start Virtual Camera</em>, other copies of the hub, or any old effect app that is still running, then open the hub again.</p></details>
+  <details><summary>"Webcam unavailable" or a black picture</summary><p>Another app (Teams, Zoom, the Camera app, a browser tab) is holding the webcam, or the index is wrong. Close them, or set <code>camera.index</code> in <code>hub.local.json</code> (the first webcam is 0; <code>OBS Virtual Camera</code> may appear as another index, do not pick that one).</p></details>
+  <details><summary>My meeting app does not list "OBS Virtual Camera"</summary><p>It is registered by OBS Studio. Run <code>setup.bat</code> again (it installs OBS if missing), or open OBS Studio once. Restart the meeting app afterwards.</p></details>
+  <details><summary>Windows SmartScreen warns about Setup.exe</summary><p>The file is not code-signed. Choose <b>More info &rarr; Run anyway</b>, or install with the one-line command or the zip instead.</p></details>
+  <details><summary>Setup fails to install Python or OBS</summary><p><code>winget</code> may be missing or blocked by your organisation. Install <a href="https://www.python.org/downloads/">Python 3.14</a> (tick <em>Add python.exe to PATH</em>) and <a href="https://obsproject.com/">OBS Studio</a> by hand, then run <code>setup.bat</code> again.</p></details>
+  <details><summary>The picture is slow or choppy</summary><p>Lower <code>width</code>/<code>height</code> (for example 1280&times;720) in <code>hub.local.json</code>. Close other heavy programs; CrowVanishCam is the most demanding. Logs and a one-line-per-minute <code>health.log</code> (memory, fps, repeated frames) are in the <code>logs</code> folder.</p></details>
+  <details><summary>An effect does not trigger</summary><p>Keep your hands clearly in frame with good light, and hold the gesture a moment. Goku asks for a hold time when it starts. You can always trigger with the keys in the panel (<kbd>Space</kbd>, <kbd>V</kbd>).</p></details>
+</div></section>
+
+<section id="credits"><div class="wrap">
+  <h2>Credits and licensing</h2>
+  <p>The effects were written by other people; this hub packages and hardens them.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>App</th><th>Original author's repository</th><th>Fork used here</th></tr></thead>
+    <tbody>
+      <tr><td>VanishCam</td><td><a href="https://github.com/Nicovic17/vanish_webcam">Nicovic17/vanish_webcam</a></td><td><a href="https://github.com/fracotegato/vanish_webcam">fracotegato/vanish_webcam</a></td></tr>
+      <tr><td>Webcam Memes</td><td><a href="https://github.com/Nicovic17/webcam_memes">Nicovic17/webcam_memes</a></td><td><a href="https://github.com/fracotegato/webcam_memes">fracotegato/webcam_memes</a></td></tr>
+      <tr><td>GTA Webcam Effects</td><td><a href="https://github.com/Nicovic17/gta_webcam_effects">Nicovic17/gta_webcam_effects</a></td><td><a href="https://github.com/fracotegato/gta_webcam_effects">fracotegato/gta_webcam_effects</a></td></tr>
+      <tr><td>CrowVanishCam</td><td><a href="https://github.com/JeetInTech/Itachi-Genjutsu--Utakata">JeetInTech/Itachi-Genjutsu--Utakata</a></td><td><a href="https://github.com/fracotegato/Itachi-Genjutsu--Utakata">fracotegato/Itachi-Genjutsu--Utakata</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note" style="margin-top:16px">None of the four original repositories includes a license file, so their code is not redistributed in the release files: <code>Setup.exe</code> and the zip contain only the hub's own code and fetch the apps from the forks when you install. If you are an author and want something changed or removed, please open an issue.</div>
+  <p class="muted">Not affiliated with, or endorsed by, the owners of the characters, games and brands the effects are inspired by (Naruto, Dragon Ball, Jujutsu Kaisen, Grand Theft Auto and others); they belong to their owners and the effects are fan-made.</p>
+</div></section>
+
+<footer><div class="wrap">Webcam Effects Hub &middot; <a href="https://github.com/fracotegato/webcam-effects-hub">source on GitHub</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/releases">releases</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/issues">report a problem</a></div></footer>
+
+<script>
+(function(){
+  /* ---------- tabs ---------- */
+  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+  function pick(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(b,i){b.addEventListener('click',function(){pick(b);});
+    b.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){var t=tabs[(i+n+tabs.length)%tabs.length];t.focus();pick(t);}});});
+  /* ---------- copy buttons ---------- */
+  [].forEach.call(document.querySelectorAll('.copy'),function(b){b.addEventListener('click',function(){
+    var text=b.parentNode.querySelector('pre').innerText;
+    (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){b.textContent='Copied';},function(){b.textContent='Select + Ctrl+C';});
+    setTimeout(function(){b.textContent='Copy';},1800);});});
+
+  /* ---------- demo (a simulation, no camera) ---------- */
+  var E=[
+    {id:'normal',app:'VanishCam',label:'Normal',key:'1',icon:'normal'},
+    {id:'naruto',app:'VanishCam',label:'Naruto',key:'2',icon:'naruto'},
+    {id:'particles',app:'VanishCam',label:'Particles',key:'3',icon:'particles'},
+    {id:'goku',app:'VanishCam',label:'Goku',key:'4',icon:'goku'},
+    {id:'itachi',app:'VanishCam',label:'Itachi',key:'5',icon:'itachi'},
+    {id:'meme',app:'Webcam Memes',label:'Meme',key:'6',icon:'memes'},
+    {id:'gojo',app:'Webcam Memes',label:'Gojo',key:'7',icon:'memes'},
+    {id:'sukuna',app:'Webcam Memes',label:'Sukuna',key:'8',icon:'memes'},
+    {id:'wasted',app:'GTA Webcam',label:'Wasted',key:'9',icon:'wasted'},
+    {id:'wanted',app:'GTA Webcam',label:'Wanted',key:'A',icon:'wanted'},
+    {id:'crow',app:'CrowVanishCam',label:'Itachi Genjutsu',key:'B',icon:'crow'}
+  ];
+  var START={'VanishCam':4200,'Webcam Memes':2400,'GTA Webcam':2200,'CrowVanishCam':2600};
+  var $=function(i){return document.getElementById(i);};
+  var tile=$('tile'),logEl=$('log'),cols=$('cols'),bar=$('bar'),tl=$('tl');
+  var mode='hub',active=null,starting=null,preview=true,timer=null,t0=Date.now(),cards={};
+  var dropping=false,gapStart=0,maxGap=0,N=90;
+
+  function log(msg){var d=document.createElement('div');d.innerHTML='<b>'+((Date.now()-t0)/1000).toFixed(1)+'s</b> '+msg;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;
+    while(logEl.children.length>40)logEl.removeChild(logEl.firstChild);}
+  function build(){
+    var apps={};E.forEach(function(e){(apps[e.app]=apps[e.app]||[]).push(e);});
+    Object.keys(apps).forEach(function(a){var c=document.createElement('div');c.className='col';c.innerHTML='<h4>'+a+'</h4>';
+      apps[a].forEach(function(e){var b=document.createElement('button');b.className='fxcard';
+        b.innerHTML='<img src="img/'+e.icon+'.png" alt=""><span>'+e.label+'<small>key '+e.key+'</small></span>';
+        b.addEventListener('click',function(){choose(e);});cards[e.id]=b;c.appendChild(b);});cols.appendChild(c);});
+  }
+  function decorate(){
+    var d=tile.querySelector('.dots'),c=tile.querySelector('.crows'),s=tile.querySelector('.slash'),l=tile.querySelector('.lines'),i,e;
+    var cs=['#ff5e5e','#5ec8ff','#ffd35e','#7dff8a','#c58bff'];
+    for(i=0;i<16;i++){e=document.createElement('i');e.style.left=(34+Math.random()*30)+'%';e.style.top=(28+Math.random()*45)+'%';e.style.background=cs[i%5];e.style.animationDelay=(Math.random()*2)+'s';d.appendChild(e);}
+    for(i=0;i<9;i++){e=document.createElement('i');e.style.left=(30+Math.random()*30)+'%';e.style.top=(25+Math.random()*40)+'%';e.style.animationDelay=(Math.random()*2.4)+'s';c.appendChild(e);}
+    [-18,12,-6].forEach(function(a,k){e=document.createElement('i');e.style.setProperty('--a',a+'deg');e.style.left='15%';e.style.top=(35+k*14)+'%';e.style.animationDelay=(k*.35)+'s';s.appendChild(e);});
+    for(i=0;i<6;i++){e=document.createElement('i');e.style.top=(15+i*13)+'%';e.style.animationDelay=(i*.1)+'s';l.appendChild(e);}
+  }
+  function render(){
+    E.forEach(function(e){var b=cards[e.id];b.classList.toggle('active',active===e);b.classList.toggle('starting',starting===e&&active!==e);});
+    $('mp-status').innerHTML=(active?'Showing: <b>'+active.app+' &gt; '+active.label+'</b>':'Showing: <b>plain camera (no effect)</b>')+
+      (starting&&starting!==active?'  <span class="st">starting: '+starting.app+' &gt; '+starting.label+'&hellip;</span>':'');
+    $('b-prev').textContent='P · Preview: '+(preview?'ON':'OFF');$('b-prev').classList.toggle('on',preview);
+    $('b-cam').classList.toggle('on',!active&&!starting);
+    $('appwin').classList.toggle('show',!!active&&preview);$('appwin-t').textContent=active?active.app+' · '+active.label:'-';
+    tile.dataset.fx=active?active.id:'camera';
+    $('who').textContent='What Teams sees: '+(active?active.label+' effect':'your camera');
+  }
+  function show(e){active=e;starting=null;bar.hidden=true;render();}
+  function choose(e){
+    if(starting||e===active)return;
+    var sameApp=active&&active.app===e.app;
+    if(sameApp){log('Same app ('+e.app+'): key sent, the effect is rebuilt in place. <b>No gap.</b>');
+      starting=e;render();setTimeout(function(){show(e);},450);return;}
+    var ms=START[e.app];
+    starting=e;
+    log('Starting <b>'+e.app+'</b> ('+(ms/1000).toFixed(1)+' s)&hellip; '+(mode==='hub'?'the previous picture stays on air.':'<b>the old app is closed first</b>, so the call has no picture.'));
+    bar.hidden=false;var fill=bar.firstChild,s=Date.now();
+    clearInterval(timer);timer=setInterval(function(){fill.style.width=Math.min(100,(Date.now()-s)/ms*100)+'%';},60);
+    if(mode==='solo'){
+      active=null;render();dropping=true;gapStart=Date.now();tile.classList.add('dropped');
+      setTimeout(function(){clearInterval(timer);dropping=false;tile.classList.remove('dropped');
+        log('The new app is up. <b>The call had no picture for '+(ms/1000).toFixed(1)+' s.</b>');show(e);},ms);
+    }else{
+      render();
+      setTimeout(function(){clearInterval(timer);log('First frame arrived: the hub switches the output and closes the old app. <b>No gap.</b>');show(e);},ms);
+    }
+  }
+  function camera(){
+    if(starting)return;
+    if(active)log('Back to the plain camera: the effect app is closed, the camera stays open.');
+    active=null;render();
+  }
+  /* frame timeline */
+  for(var k=0;k<N;k++){tl.appendChild(document.createElement('i'));}
+  setInterval(function(){
+    var cell=tl.firstChild;tl.removeChild(cell);cell.className=dropping?'gap':'';tl.appendChild(cell);
+    if(dropping)maxGap=Math.max(maxGap,Date.now()-gapStart);
+    var g=$('maxgap');
+    g.textContent=maxGap>0?(maxGap/1000).toFixed(1)+' s':(mode==='hub'?'38 ms (measured)':'0 ms');
+    g.style.color=maxGap>0?'var(--red)':'';
+  },80);
+  function setMode(m){
+    if(starting)return;
+    mode=m;maxGap=0;
+    $('m-hub').setAttribute('aria-pressed',m==='hub');$('m-solo').setAttribute('aria-pressed',m==='solo');
+    $('modehelp').textContent=m==='hub'?'The panel keeps the camera and OBS output open, so the call never loses the picture.':
+      'Each app opens and closes the camera by itself: switching apps means closing one and starting the next.';
+    $('tlcap').textContent=m==='hub'?'Frames to the call: 30 per second, no gaps':'Frames to the call (red = no picture)';
+    log('Mode: <b>'+(m==='hub'?'with the Hub':'apps on their own')+'</b>');
+  }
+  $('m-hub').onclick=function(){setMode('hub');};
+  $('m-solo').onclick=function(){setMode('solo');};
+  $('b-cam').onclick=camera;
+  $('b-prev').onclick=function(){preview=!preview;render();log('Preview windows '+(preview?'shown':'hidden')+'. The effect keeps running and feeding the call.');};
+  document.addEventListener('keydown',function(ev){
+    if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    var t=ev.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))return;
+    var r=$('demo').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    var k=ev.key.toUpperCase();
+    if(k==='0'){camera();}else if(k==='P'){$('b-prev').click();}
+    else{var e=E.filter(function(x){return x.key===k;})[0];if(e)choose(e);}
+  });
+  build();decorate();render();log('Click an effect, or press its key (1-9, A, B) while this section is on screen.');
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Webcam Effects Hub
 
+**Tutorial with a live demo: https://fracotegato.github.io/webcam-effects-hub/**
+
 One place to install and launch four webcam-effect apps, with a shared self-healing camera layer
 and sound off by default.
 
