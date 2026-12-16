@@ -4,3 +4,6 @@ __pycache__/
 .env
 logs/
 hub.local.json
+build/
+dist/
+*.spec

@@ -1,5 +1,4 @@
 {
-  "python": "3",
   "apps": {
     "vanish": {
       "name": "VanishCam",
@@ -7,6 +6,7 @@
       "upstream": "https://github.com/Nicovic17/vanish_webcam",
       "entry": "vanish_cam.py",
       "requirements": "requirements.txt",
+      "imports": ["cv2", "numpy", "mediapipe", "pyvirtualcam", "pygame"],
       "mute": "vanish_sound",
       "shortcuts": [
         {
@@ -70,6 +70,7 @@
       "upstream": "https://github.com/Nicovic17/webcam_memes",
       "entry": "run3.py",
       "requirements": "requirements.txt",
+      "imports": ["cv2", "numpy", "mediapipe", "pyvirtualcam", "pygame"],
       "mute": "vanish_sound",
       "shortcuts": [
         {
@@ -118,6 +119,7 @@
       "upstream": "https://github.com/Nicovic17/gta_webcam_effects",
       "entry": "gta.py",
       "requirements": "requirements.txt",
+      "imports": ["cv2", "numpy", "mediapipe", "pyvirtualcam"],
       "mute": "vanish_sound",
       "shortcuts": [
         {
@@ -149,6 +151,7 @@
       "upstream": "https://github.com/JeetInTech/Itachi-Genjutsu--Utakata",
       "entry": "main.py",
       "requirements": "requirements.txt",
+      "imports": ["cv2", "numpy", "mediapipe", "pyvirtualcam", "scipy", "sounddevice"],
       "mute": null,
       "shortcuts": [
         {

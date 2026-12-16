@@ -1,0 +1,33 @@
+name: release
+
+# Builds webcam-effects-hub-portable.zip and WebcamEffectsHub-Setup.exe.
+# Push a tag such as v1.0.0 to publish them as a GitHub Release; "Run workflow" only builds them (as a download of the run).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4          # no submodules on purpose: the upstream apps are never packaged
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build assets
+        shell: pwsh
+        run: ./installer/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webcam-effects-hub
+          path: dist/*
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

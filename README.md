@@ -13,15 +13,29 @@ and sound off by default.
 The apps live in `apps/` as git submodules (forks of the upstream repos) and are **never edited**;
 everything the hub adds is in `core/` and is applied at launch time.
 
-## Setup (Windows, Python 3.13/3.14, OBS Virtual Camera)
+## Install (Windows 10/11)
+
+**Easiest - one line in PowerShell** (works with or without git; installs Python 3.14 and OBS's virtual camera if missing, then everything else):
 
 ```powershell
-git clone --recurse-submodules <this repo>
-cd webcam-effects-hub
-python hub.py setup          # one venv per app in .venvs/
-python hub.py shortcuts      # Desktop shortcuts with icons
-python hub.py run vanish --mode goku
+irm https://raw.githubusercontent.com/fracotegato/webcam-effects-hub/main/install.ps1 | iex
 ```
+
+**Or by hand:** `git clone --recurse-submodules https://github.com/fracotegato/webcam-effects-hub`, **or** "Code > Download ZIP" and unzip, then
+**double-click `setup.bat`**. The first run takes several minutes (about 1.7 GB of Python libraries, one environment per app).
+It installs Python 3.14 and OBS Studio with `winget` when they are missing (Windows may ask for permission), downloads the four apps
+(no git needed), creates the environments, adds the **Webcam Effects Hub** shortcut on the Desktop and ends with a health check
+(`python hub.py doctor`, add `--camera` to test the webcam too). Run `setup.bat` again at any time to repair or update.
+
+Then open **Webcam Effects Hub** on the Desktop (or `start.bat`), pick an effect, and choose **OBS Virtual Camera** as the camera in
+Teams/Zoom/OBS. Stop OBS's own Virtual Camera first; only one program can feed it. Uninstall: delete the folder and the shortcut.
+
+Manual steps if you prefer: `python hub.py fetch` (sources), `python hub.py setup` (environments), `python hub.py shortcuts`,
+`python hub.py run vanish --mode goku`. Python 3.14 is what was tested; 3.13 is accepted.
+
+Why not an `.exe`? The four apps need four different sets of pinned libraries (so four environments, about 1.7 GB with MediaPipe),
+and the upstream projects ship no license file, so their code is not ours to redistribute in a prebuilt package. The hub therefore ships only
+its own code and fetches the apps from the forks at install time.
 
 ## One configuration for every app
 `hub.config.json` (override any key in the git-ignored `hub.local.json`):
