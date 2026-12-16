@@ -7,8 +7,10 @@
   "camera": {
     "width": 1280,
     "height": 720,
-    "fourcc": "MJPG"
+    "fourcc": "MJPG",
+    "index": 0
   },
+  "preview": true,
   "health": {
     "stall_seconds": 4,
     "hang_seconds": 30,

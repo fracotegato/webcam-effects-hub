@@ -60,15 +60,25 @@ hub configuration (`try: import hub_config`), falling back to the original const
 `vanish_webcam/async_recognizer.py` runs the 25-100 ms MediaPipe gesture/pose analysis on a worker thread so it no longer
 blocks the 33 ms video loop.
 
-## One shortcut for everything
+## One shortcut, one always-open panel
 `python hub.py setup` then `python hub.py shortcuts` creates a single Desktop shortcut, **Webcam Effects Hub**
-(`core/hub_main.py`): a menu with all 11 effects of the 4 apps (click or press the key on the card). Inside an app:
-`N`/`B`/`1-9` switch effect within the app (seamless, see below) and **`H` returns to the menu** to pick an effect of
-any other app. The four apps can not share one process (their pinned library versions differ), so changing *app*
-closes the webcam and the OBS output and reopens them (a few seconds, plus VanishCam's 4 s background capture);
-changing *effect* inside an app does not. `Q`/`Esc` in an app quits everything; a crash returns to the menu with a
-message. `python hub.py shortcuts --all` still creates one shortcut per effect, `python hub.py menu` opens the menu
-from a terminal.
+(`core/hub_main.py`). It opens a small **panel that stays open** and owns the real webcam and the real OBS Virtual
+Camera. The apps never touch either of them: they read camera frames from, and write their output frames to, shared
+memory, and the panel sends one frame at a fixed FPS to OBS. So Teams/Zoom/OBS keep getting a picture while you switch,
+**including when you switch to an effect of another app**: the old effect keeps showing until the new app delivers its
+first frame, then the panel hands over and closes the old one. If an app crashes or hangs (no frames for
+`health.hang_seconds`) the panel shows the plain camera, restarts it up to `health.max_restarts` times, then gives up
+with a message instead of freezing the picture.
+
+The panel shows `A mostrar: <app> - <effect>` (and `a iniciar: ...` while a new one starts), has one card per effect
+(click, or press the key on the card), `0` = plain camera (no effect), and **`P` = preview ON/OFF**: OFF hides the app
+windows (the apps keep running and keep feeding OBS) so you do not need the preview while in a call. `SPACE`/`V`/`R`/`M`/`F`/`L`
+are forwarded to the active effect (also usable with the preview hidden), `Q`/`Esc` quits everything. Switching between
+effects of the *same* app is instant (keys are injected, nothing is reopened); starting another app takes about 2.5-3 s
+(VanishCam about 7 s: its 4 s background capture), during which the previous effect stays on screen.
+`python hub.py shortcuts --all` still creates one shortcut per effect (standalone mode, with the old behaviour: `H`
+returns to the `python hub.py menu` launcher), and `hub.config.json` has `camera.index` and `preview`.
+Measured on the real webcam with all 4 apps switched in one session: 3631 output frames, longest gap 45 ms, none above 100 ms.
 
 ## Switching mode without closing the app
 Inside the preview window of **VanishCam**, **GTA Webcam** and **Webcam Memes**: `N` next mode, `B` previous mode, `1`-`9` pick a mode

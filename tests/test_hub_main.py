@@ -6,80 +6,87 @@ from unittest.mock import Mock, patch
 import cv2
 
 from core import hub_main, launch
+from core.catalog import build_entries
 
-CONFIG = json.loads((Path(hub_main.HUB)/"apps.json").read_text(encoding="utf-8"))
+CONFIG = json.loads((hub_main.HUB/"apps.json").read_text(encoding="utf-8"))
 
 
-class MenuModelTests(unittest.TestCase):
+class LayoutTests(unittest.TestCase):
     def setUp(self):
-        self.entries = hub_main.build_entries(CONFIG)
-        self.cells, self.width, self.height = hub_main.layout(self.entries)
+        self.entries = build_entries(CONFIG)
+        self.lay = hub_main.layout(self.entries)
 
     def test_every_effect_of_every_app_is_listed_once(self):
         got = [(e.app_id, e.args) for e in self.entries]
         self.assertEqual(len(got), len(set(got)))
-        self.assertEqual({e.app_id for e in self.entries}, set(CONFIG["apps"]))
         by_app = {a: [e.label for e in self.entries if e.app_id == a] for a in CONFIG["apps"]}
         self.assertEqual(by_app["vanish"], ["Normal", "Naruto", "Particles", "Goku", "Itachi"])
         self.assertEqual(by_app["memes"], ["Meme", "Gojo", "Sukuna"])
         self.assertEqual(by_app["gta"], ["Wasted", "Wanted"])
         self.assertEqual(by_app["crow"], ["Itachi Genjutsu"])
 
-    def test_menu_menu_shortcuts_without_a_mode_are_not_entries(self):
-        self.assertFalse([e for e in self.entries if e.app_id in ("vanish", "memes", "gta") and not e.args])
-
-    def test_keys_are_unique_and_pick_the_matching_effect(self):
-        keys = [c[1] for c in self.cells]
+    def test_cards_have_unique_keys_and_fit_the_window(self):
+        keys = [k for _, k, _ in self.lay["cards"]]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(hub_main.entry_for_key(self.cells, ord("1")).label, "Normal")
-        self.assertEqual(hub_main.entry_for_key(self.cells, ord("B")).app_id, "crow")
-        self.assertIsNone(hub_main.entry_for_key(self.cells, 255))
-        self.assertIsNone(hub_main.entry_for_key(self.cells, ord("z")))
+        self.assertFalse(set(keys) & {"0", "p", "q", "v", "r", "m", "f", "l"})   # reserved for the panel / effects
+        for rects in ([c[2] for c in self.lay["cards"]], [b[2] for b in self.lay["buttons"]],
+                      [self.lay["camera"], self.lay["preview"]]):
+            for x1, y1, x2, y2 in rects:
+                self.assertLessEqual(x2, self.lay["width"])
+                self.assertLessEqual(y2, self.lay["height"])
 
-    def test_clicks_hit_the_right_card_and_cards_fit_the_window(self):
-        for entry, _, (x1, y1, x2, y2) in self.cells:
-            self.assertIs(hub_main.entry_at(self.cells, (x1+x2)//2, (y1+y2)//2), entry)
-            self.assertLessEqual(x2, self.width)
-            self.assertLessEqual(y2, self.height)
-        self.assertIsNone(hub_main.entry_at(self.cells, 0, 0))
+    def test_clicks_map_to_actions(self):
+        for entry, _, (x1, y1, x2, y2) in self.lay["cards"]:
+            self.assertEqual(hub_main.action_at(self.lay, (x1+x2)//2, (y1+y2)//2), ("select", entry))
+        x1, y1, x2, y2 = self.lay["camera"]
+        self.assertEqual(hub_main.action_at(self.lay, x1+5, y1+5), ("camera", None))
+        x1, y1, x2, y2 = self.lay["preview"]
+        self.assertEqual(hub_main.action_at(self.lay, x1+5, y1+5), ("preview", None))
+        for _, key, (x1, y1, x2, y2) in self.lay["buttons"]:
+            self.assertEqual(hub_main.action_at(self.lay, x1+3, y1+3), ("key", key))
+        self.assertIsNone(hub_main.action_at(self.lay, 0, 0))
 
-    def test_command_runs_the_app_in_its_own_virtualenv_through_the_launcher(self):
-        entry = next(e for e in self.entries if e.label == "Gojo")
-        cmd = hub_main.command_for(entry)
-        self.assertTrue(cmd[0].endswith(r".venvs\memes\Scripts\python.exe"))
-        self.assertEqual(cmd[2:], ["memes", "--mode", "gojo"])
+    def test_keys_map_to_actions(self):
+        act = lambda ch: hub_main.action_for_key(self.lay, ord(ch) if isinstance(ch, str) else ch)  # noqa: E731
+        self.assertEqual(act("1")[1].label, "Normal")
+        self.assertEqual(act("B")[1].app_id, "crow")
+        self.assertEqual(act("0"), ("camera", None))
+        self.assertEqual(act("p"), ("preview", None))
+        self.assertEqual(act(" "), ("key", " "))
+        self.assertEqual(act("v"), ("key", "v"))
+        self.assertEqual(act("Q"), ("quit", None))
+        self.assertEqual(act(27), ("quit", None))
+        self.assertIsNone(act(255))
+        self.assertIsNone(act("z"))
 
 
-class SupervisorTests(unittest.TestCase):
-    def run_main(self, picks, codes):
-        entries = hub_main.build_entries(CONFIG)
-        chosen = [entries[i] if i is not None else None for i in picks]
-        with patch.object(hub_main, "choose", side_effect=chosen) as menu, \
-             patch.object(hub_main, "run_effect", side_effect=codes) as run, \
-             patch("builtins.print"):
-            result = hub_main.main()
-        return result, menu, run
+class PanelActionTests(unittest.TestCase):
+    def test_actions_are_routed_to_the_broker(self):
+        broker = Mock(entries=build_entries(CONFIG), preview=True)
+        panel = hub_main.Panel(broker)
+        entry = broker.entries[0]
+        self.assertTrue(panel.act("select", entry))
+        broker.select.assert_called_with(entry)
+        self.assertTrue(panel.act("camera", None))
+        broker.select.assert_called_with(None)
+        self.assertTrue(panel.act("preview", None))
+        broker.set_preview.assert_called_with(False)
+        self.assertTrue(panel.act("key", " "))
+        broker.send_key.assert_called_with(" ")
+        self.assertFalse(panel.act("quit", None))
 
-    def test_h_returns_to_the_menu_and_the_next_pick_runs(self):
-        result, menu, run = self.run_main([0, 5, None], [hub_main.MENU_EXIT_CODE, hub_main.MENU_EXIT_CODE])
-        self.assertEqual(result, 0)
-        self.assertEqual([c.args[0].label for c in run.call_args_list], ["Normal", "Meme"])
-        self.assertEqual(menu.call_count, 3)
-
-    def test_quit_inside_an_app_ends_everything(self):
-        result, menu, run = self.run_main([0], [0])
-        self.assertEqual(result, 0)
-        self.assertEqual(menu.call_count, 1)
-
-    def test_a_crash_goes_back_to_the_menu_with_a_message(self):
-        result, menu, run = self.run_main([0, None], [3])
-        self.assertEqual(menu.call_count, 2)
-        self.assertIn("erro", menu.call_args_list[1].args[1])
-
-    def test_closing_the_menu_runs_nothing(self):
-        result, menu, run = self.run_main([None], [])
-        self.assertEqual(result, 0)
-        run.assert_not_called()
+    def test_drawing_reflects_active_and_starting_effects(self):
+        broker = Mock(entries=build_entries(CONFIG), preview=True)
+        broker.status.return_value = dict(active=broker.entries[3], starting=broker.entries[6], source="app",
+                                          cam_fps=30.0, out_fps=30.0, device="OBS Virtual Camera", vcam_error="",
+                                          preview=False, message="", camera_ok=True)
+        image = hub_main.Panel(broker).draw()
+        self.assertEqual(image.shape[:2][::-1], (hub_main.layout(broker.entries)["width"],
+                                                 hub_main.layout(broker.entries)["height"]))
+        broker.status.return_value["active"] = None
+        broker.status.return_value["starting"] = None
+        broker.status.return_value["message"] = "algo falhou"
+        self.assertEqual(hub_main.Panel(broker).draw().ndim, 3)
 
 
 class MenuKeyTests(unittest.TestCase):

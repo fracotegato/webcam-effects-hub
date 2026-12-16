@@ -117,14 +117,19 @@ def main(argv: list[str]) -> None:
     os.environ.update(app.get("env", {}))
 
     cfg = hub_config.CONFIG
-    from core import health, robust_capture, vcam
+    if os.environ.get("HUB_BROKER"):
+        # started by the panel: the camera and the OBS output belong to the broker (core/broker.py)
+        from core import appside
+        appside.install(json.loads(os.environ["HUB_BROKER"]))
+    else:
+        from core import health, robust_capture, vcam
 
-    robust_capture.STALL_SECONDS = cfg.health.stall_seconds
-    robust_capture.install(robust_capture.Spec(
-        capture_width=cfg.camera_width, capture_height=cfg.camera_height, fourcc=cfg.camera_fourcc,
-        fps=cfg.fps, out_width=cfg.width, out_height=cfg.height, fit=cfg.fit))
-    vcam.install(cfg)
-    health.install(cfg, HUB, [sys.executable, str(HUB / "core" / "launch.py"), *argv])
+        robust_capture.STALL_SECONDS = cfg.health.stall_seconds
+        robust_capture.install(robust_capture.Spec(
+            capture_width=cfg.camera_width, capture_height=cfg.camera_height, fourcc=cfg.camera_fourcc,
+            fps=cfg.fps, out_width=cfg.width, out_height=cfg.height, fit=cfg.fit))
+        vcam.install(cfg)
+        health.install(cfg, HUB, [sys.executable, str(HUB / "core" / "launch.py"), *argv])
     if app.get("mute") and not cfg.sound:
         mute(app["mute"])
 

@@ -32,6 +32,8 @@ class Config:
     camera_width: int = 1280
     camera_height: int = 720
     camera_fourcc: str = "MJPG"
+    camera_index: int = 0     # webcam the panel opens (HUB_CAMERA_INDEX overrides, for tests)
+    preview: bool = True      # effect windows shown when the panel starts (toggle in the panel)
     health: HealthConfig = field(default_factory=HealthConfig)
     sound: bool = False
 
@@ -75,6 +77,8 @@ def from_dict(data: dict) -> Config:
         camera_width=_positive_int("camera.width", camera.get("width", 1280)),
         camera_height=_positive_int("camera.height", camera.get("height", 720)),
         camera_fourcc=fourcc,
+        camera_index=int(camera.get("index", 0)),
+        preview=bool(data.get("preview", True)),
         health=HealthConfig(
             stall_seconds=float(health.get("stall_seconds", 4)),
             hang_seconds=float(health.get("hang_seconds", 30)),
