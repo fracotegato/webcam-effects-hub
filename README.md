@@ -5,12 +5,14 @@
 One place to install and launch four webcam-effect apps, with a shared self-healing camera layer
 and sound off by default.
 
-| id | App | Upstream |
+| id | App | Original author and repository |
 |---|---|---|
-| `vanish` | VanishCam (Normal, Naruto, Particles, Goku, Itachi) | Nicovic17/vanish_webcam |
-| `memes` | Webcam Memes (Memes, Gojo, Sukuna) | Nicovic17/webcam_memes |
-| `gta` | GTA Webcam Effects (Wasted, Wanted, Vice) | Nicovic17/gta_webcam_effects |
-| `crow` | CrowVanishCam (Itachi Genjutsu) | JeetInTech/Itachi-Genjutsu--Utakata |
+| `vanish` | VanishCam (Normal, Naruto, Particles, Goku, Itachi) | [Nicovic17/vanish_webcam](https://github.com/Nicovic17/vanish_webcam) |
+| `memes` | Webcam Memes (Memes, Gojo, Sukuna) | [Nicovic17/webcam_memes](https://github.com/Nicovic17/webcam_memes) |
+| `gta` | GTA Webcam Effects (Wasted, Wanted, Vice) | [Nicovic17/gta_webcam_effects](https://github.com/Nicovic17/gta_webcam_effects) |
+| `crow` | CrowVanishCam (Itachi Genjutsu) | [JeetInTech/Itachi-Genjutsu--Utakata](https://github.com/JeetInTech/Itachi-Genjutsu--Utakata) |
+
+All the effects are the work of those authors; this hub only launches and hardens them. Full credits, including the libraries they use: [CREDITS.md](CREDITS.md).
 
 The apps live in `apps/` as git submodules (forks of the upstream repos) and are **never edited**;
 everything the hub adds is in `core/` and is applied at launch time.
@@ -110,6 +112,9 @@ about one core); on a recorded 25 s clip it dropped from 103% to 57% of a core w
 
 ## Updating from the authors
 `git submodule update --remote apps/<name>` (after syncing the fork), then commit the new pointer.
+
+## Credits
+The effects were written by [@Nicovic17](https://github.com/Nicovic17) (VanishCam, Webcam Memes, GTA Webcam Effects) and [@JeetInTech](https://github.com/JeetInTech) (CrowVanishCam). See [CREDITS.md](CREDITS.md) for the repositories, the libraries (MediaPipe, OpenCV, NumPy, pyvirtualcam, OBS Studio, pygame-ce, ...) and the notes on artwork.
 
 ## Licensing
 The upstream projects carry no license file. This repo contains only our own code; the apps are

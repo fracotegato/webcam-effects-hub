@@ -28,6 +28,8 @@ h3{font-size:1.15rem}
 section{padding:56px 0;border-top:1px solid var(--line)}
 .lead{color:var(--muted);font-size:1.1rem;max-width:68ch}
 .muted{color:var(--muted)}
+.built-on{margin:10px 0 0;padding-left:20px;line-height:1.7}
+.built-on li{margin:2px 0}
 nav{position:sticky;top:0;z-index:20;background:rgba(20,23,27,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
 nav b{display:flex;align-items:center;gap:8px;margin-right:auto}
@@ -454,7 +456,7 @@ cd webcam-effects-hub
 
 <section id="credits"><div class="wrap">
   <h2>Credits and licensing</h2>
-  <p>The effects were written by other people; this hub packages and hardens them.</p>
+  <p>The effects were written by other people &mdash; <a href="https://github.com/Nicovic17">@Nicovic17</a> (VanishCam, Webcam Memes, GTA Webcam Effects) and <a href="https://github.com/JeetInTech">@JeetInTech</a> (CrowVanishCam). This hub only packages and hardens them: thank you both for the work.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>App</th><th>Original author's repository</th><th>Fork used here</th></tr></thead>
     <tbody>
@@ -464,11 +466,22 @@ cd webcam-effects-hub
       <tr><td>CrowVanishCam</td><td><a href="https://github.com/JeetInTech/Itachi-Genjutsu--Utakata">JeetInTech/Itachi-Genjutsu--Utakata</a></td><td><a href="https://github.com/fracotegato/Itachi-Genjutsu--Utakata">fracotegato/Itachi-Genjutsu--Utakata</a></td></tr>
     </tbody>
   </table></div>
+  <h3 style="margin-top:28px">Built on</h3>
+  <p>The apps stand on these open projects. They are installed on your computer by the setup; nothing from them is bundled here.</p>
+  <ul class="built-on">
+    <li><a href="https://github.com/google-ai-edge/mediapipe">Google MediaPipe</a> &mdash; hand, face and body models</li>
+    <li><a href="https://opencv.org/">OpenCV</a> and <a href="https://numpy.org/">NumPy</a> &mdash; capture, image processing, arrays</li>
+    <li><a href="https://github.com/letmaik/pyvirtualcam">pyvirtualcam</a> and <a href="https://obsproject.com/">OBS Studio</a> &mdash; the virtual camera</li>
+    <li><a href="https://github.com/pygame-community/pygame-ce">pygame-ce</a>, <a href="https://github.com/spatialaudio/python-sounddevice">python-sounddevice</a> &mdash; sound</li>
+    <li><a href="https://github.com/python-pillow/Pillow">Pillow</a>, <a href="https://scipy.org/">SciPy</a>, <a href="https://github.com/moderngl/moderngl">ModernGL</a> &mdash; imaging, maths and GPU rendering (CrowVanishCam)</li>
+    <li><a href="https://pyinstaller.org/">PyInstaller</a> &mdash; builds <code>Setup.exe</code></li>
+  </ul>
+  <p class="muted">Full list with links: <a href="https://github.com/fracotegato/webcam-effects-hub/blob/main/CREDITS.md">CREDITS.md</a>.</p>
   <div class="note" style="margin-top:16px">None of the four original repositories includes a license file, so their code is not redistributed in the release files: <code>Setup.exe</code> and the zip contain only the hub's own code and fetch the apps from the forks when you install. If you are an author and want something changed or removed, please open an issue.</div>
   <p class="muted">Not affiliated with, or endorsed by, the owners of the characters, games and brands the effects are inspired by (Naruto, Dragon Ball, Jujutsu Kaisen, Grand Theft Auto and others); they belong to their owners and the effects are fan-made.</p>
 </div></section>
 
-<footer><div class="wrap">Webcam Effects Hub &middot; <a href="https://github.com/fracotegato/webcam-effects-hub">source on GitHub</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/releases">releases</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/issues">report a problem</a></div></footer>
+<footer><div class="wrap">Webcam Effects Hub &middot; <a href="https://github.com/fracotegato/webcam-effects-hub">source on GitHub</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/releases">releases</a> &middot; <a href="https://github.com/fracotegato/webcam-effects-hub/issues">report a problem</a> &middot; <a href="#credits">credits</a></div></footer>
 
 <script>
 (function(){
