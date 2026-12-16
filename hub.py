@@ -1,7 +1,9 @@
 """Webcam Effects Hub - setup helper.
 
     python hub.py setup [app ...]      create one venv per app and install its requirements
-    python hub.py shortcuts [app ...]  create Desktop shortcuts (with icons) for the apps
+    python hub.py shortcuts            ONE Desktop shortcut (with icon) opening the menu of every effect
+    python hub.py shortcuts --all [app ...]  one shortcut per effect instead (the old layout)
+    python hub.py menu                 open the menu of every effect from the terminal
     python hub.py run <app> [args]     run an app (same as the shortcuts do)
     python hub.py list                 show the bundled apps
 
@@ -59,6 +61,24 @@ def setup(names: list[str]) -> None:
         print(f"[hub] {app['name']}: pronto ({py})")
 
 
+def hub_shortcut() -> None:
+    """The single entry point: core/hub_main.py (menu of all effects), run with any app's venv (they all have cv2)."""
+    app_id = next(iter(CONFIG["apps"]))
+    ps = [
+        "$ws = New-Object -ComObject WScript.Shell",
+        "$desk = [Environment]::GetFolderPath('Desktop')",
+        "$s = $ws.CreateShortcut(\"$desk\\Webcam Effects Hub.lnk\")",
+        f"$s.TargetPath = '{venv_python(app_id)}'",
+        f"$s.Arguments = '\"{HUB / 'core' / 'hub_main.py'}\"'",
+        f"$s.WorkingDirectory = '{HUB}'",
+        f"$s.IconLocation = '{HUB / 'icons' / 'hub.ico'},0'",
+        "$s.Description = 'Webcam Effects Hub - todos os efeitos num so atalho'",
+        "$s.Save()",
+    ]
+    subprocess.run(["powershell", "-NoProfile", "-Command", "; ".join(ps)], check=True)
+    print("[hub] Atalho 'Webcam Effects Hub' criado no Desktop.")
+
+
 def shortcuts(names: list[str]) -> None:
     ps = ["$ws = New-Object -ComObject WScript.Shell", "$desk = [Environment]::GetFolderPath('Desktop')"]
     for app_id in pick(names):
@@ -83,7 +103,12 @@ def main(argv: list[str]) -> None:
     if cmd == "setup":
         setup(rest)
     elif cmd == "shortcuts":
-        shortcuts(rest)
+        if "--all" in rest:
+            shortcuts([n for n in rest if n != "--all"])
+        else:
+            hub_shortcut()
+    elif cmd == "menu":
+        subprocess.run([str(venv_python(next(iter(CONFIG["apps"])))), str(HUB / "core" / "hub_main.py")])
     elif cmd == "run" and rest:
         subprocess.run([str(venv_python(rest[0])), str(HUB / "core" / "launch.py"), *rest])
     elif cmd == "list":

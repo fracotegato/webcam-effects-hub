@@ -53,6 +53,26 @@ def app_arguments(app: dict, cfg, extra: list[str]) -> list[str]:
     return args
 
 
+MENU_EXIT_CODE = 75  # tells core/hub_main.py to show its menu again
+_menu_requested = False
+
+
+def install_menu_key() -> None:
+    """H in any app window: make the app quit through its own Q path, then exit with MENU_EXIT_CODE."""
+    import cv2
+    real_wait_key = cv2.waitKey
+
+    def wait_key(delay=0):
+        global _menu_requested
+        key = real_wait_key(delay)
+        if key != -1 and (key & 0xFF) in (ord("h"), ord("H")):
+            _menu_requested = True
+            return ord("q")
+        return key
+
+    cv2.waitKey = wait_key
+
+
 def start_measure(seconds: float) -> None:
     """HUB_MEASURE_SECONDS=N: print loop FPS / CPU / memory every 5 s and exit after N seconds."""
     import threading
@@ -127,7 +147,18 @@ def main(argv: list[str]) -> None:
 
     entry = root / app["entry"]
     sys.argv = [str(entry), *app_arguments(app, cfg, rest)]
-    runpy.run_path(str(entry), run_name="__main__")
+    if os.environ.get("HUB_SUPERVISED") == "1":
+        install_menu_key()
+        print("[Hub] H: menu do hub (troca de app). N/B/1-9: troca de efeito dentro da app, se suportado.", flush=True)
+    code = 0
+    try:
+        runpy.run_path(str(entry), run_name="__main__")
+    except SystemExit as exit_request:
+        code = exit_request.code
+    if _menu_requested:
+        raise SystemExit(MENU_EXIT_CODE)
+    if code not in (None, 0):
+        raise SystemExit(code)
 
 
 if __name__ == "__main__":

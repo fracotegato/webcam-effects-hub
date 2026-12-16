@@ -60,6 +60,16 @@ hub configuration (`try: import hub_config`), falling back to the original const
 `vanish_webcam/async_recognizer.py` runs the 25-100 ms MediaPipe gesture/pose analysis on a worker thread so it no longer
 blocks the 33 ms video loop.
 
+## One shortcut for everything
+`python hub.py setup` then `python hub.py shortcuts` creates a single Desktop shortcut, **Webcam Effects Hub**
+(`core/hub_main.py`): a menu with all 11 effects of the 4 apps (click or press the key on the card). Inside an app:
+`N`/`B`/`1-9` switch effect within the app (seamless, see below) and **`H` returns to the menu** to pick an effect of
+any other app. The four apps can not share one process (their pinned library versions differ), so changing *app*
+closes the webcam and the OBS output and reopens them (a few seconds, plus VanishCam's 4 s background capture);
+changing *effect* inside an app does not. `Q`/`Esc` in an app quits everything; a crash returns to the menu with a
+message. `python hub.py shortcuts --all` still creates one shortcut per effect, `python hub.py menu` opens the menu
+from a terminal.
+
 ## Switching mode without closing the app
 Inside the preview window of **VanishCam**, **GTA Webcam** and **Webcam Memes**: `N` next mode, `B` previous mode, `1`-`9` pick a mode
 directly (VanishCam: 1=normal, 2=naruto, 3=particles, 4=goku, 5=itachi; GTA: 1=wasted, 2=wanted, 3=vice, 4=vice_local,
