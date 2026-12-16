@@ -36,6 +36,7 @@ class Config:
     preview: bool = True      # effect windows shown when the panel starts (toggle in the panel)
     health: HealthConfig = field(default_factory=HealthConfig)
     sound: bool = False
+    detect_max_side: int = 0     # MediaPipe sees frames shrunk to this long side (0 = off, full size); see core/detect_scale.py
 
     @property
     def aspect(self) -> float:
@@ -57,8 +58,15 @@ def _positive_int(name: str, value) -> int:
     return int(value)
 
 
+def _non_negative_int(name: str, value) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value or value < 0:
+        raise ValueError(f"hub config: '{name}' must be 0 or a positive integer, got {value!r}")
+    return int(value)
+
+
 def from_dict(data: dict) -> Config:
     camera = data.get("camera", {})
+    detection = data.get("detection", {})
     health = data.get("health", {})
     fit = data.get("fit", "crop")
     if fit not in FITS:
@@ -86,6 +94,7 @@ def from_dict(data: dict) -> Config:
             log=bool(health.get("log", True)),
         ),
         sound=bool(data.get("sound", False)),
+        detect_max_side=_non_negative_int("detection.max_side", detection.get("max_side", 0)),
     )
 
 

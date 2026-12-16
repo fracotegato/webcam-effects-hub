@@ -133,6 +133,12 @@ def main(argv: list[str]) -> None:
     if app.get("mute") and not cfg.sound:
         mute(app["mute"])
 
+    from core import detect_scale
+    side = int(os.environ.get("HUB_DETECT_MAX_SIDE", cfg.detect_max_side))
+    if detect_scale.install(side):
+        print(f"[Hub] MediaPipe detection runs on frames shrunk to {side} px on the long side "
+              f"(detection.max_side in hub.config.json; 0 = full size).", flush=True)
+
     if os.environ.get("HUB_PROFILE"):
         from core import profiling
         profiling.start(float(os.environ["HUB_PROFILE"]), os.environ.get("HUB_PROFILE_NAME", argv[0]), HUB / "logs" / "prof")

@@ -110,6 +110,9 @@ pauses the picture for about 0.2-1 s (the last frame is repeated meanwhile). Imp
 CrowVanishCam: the hand-seal worker (`AsyncHandSeal`) no longer analyses a still, handless scene back to back (it was
 about one core); on a recorded 25 s clip it dropped from 103% to 57% of a core with identical results.
 
+## Detection resolution (optional, off by default)
+`core/detect_scale.py` can run MediaPipe on a shrunk copy of each frame (`"detection": {"max_side": 640}` in `hub.local.json`, or `HUB_DETECT_MAX_SIDE=640` for one run). Landmarks stay correct (they are normalised; the face detector's pixel boxes are scaled back; masks are resized by the apps). Per call, on its own, the models use clearly less CPU (segmentation 17 -> 5 ms, face detector 7 -> 2 ms, gesture 28 -> 17 ms) and the results match closely (face box within 4 px, landmarks 3 px on average, person mask 98.5% overlap). But in live runs at 1080p the whole app did **not** show a consistent CPU saving (VanishCam normal: 125/131/134% with it off vs 135/133/131% on, three alternating runs; other apps were noisy or worse in a first single-run comparison), so it stays off until it is proven. The Crow app already shrinks its own frames.
+
 ## Updating from the authors
 `git submodule update --remote apps/<name>` (after syncing the fork), then commit the new pointer.
 
