@@ -60,6 +60,19 @@ hub configuration (`try: import hub_config`), falling back to the original const
 `vanish_webcam/async_recognizer.py` runs the 25-100 ms MediaPipe gesture/pose analysis on a worker thread so it no longer
 blocks the 33 ms video loop.
 
+## Switching mode without closing the app
+Inside the preview window of **VanishCam** and **GTA Webcam**: `N` next mode, `B` previous mode, `1`-`9` pick a mode
+directly (VanishCam: 1=normal, 2=naruto, 3=particles, 4=goku, 5=itachi; GTA: 1=wasted, 2=wanted, 3=vice, 4=vice_local,
+only the ones that are ready - VICE AI needs an OpenAI key, VICE Locale its GPU runtime; in VICE Locale the digits stay
+the strength keys, use `N`/`B` there). The webcam, the OBS virtual camera and (VanishCam) the captured background and the
+fullscreen choice are kept, so the feed to Teams/Zoom/OBS never drops; only the effect's models are rebuilt, which
+pauses the picture for about 0.2-0.7 s (the last frame is repeated meanwhile). Implemented in the forks:
+`vanish_webcam/vanish_cam.py` (`next_mode_for_key`, a session shared by `run()` and `run_camera()`) and
+`gta_webcam_effects/mode_switch.py`.
+
+CrowVanishCam: the hand-seal worker (`AsyncHandSeal`) no longer analyses a still, handless scene back to back (it was
+about one core); on a recorded 25 s clip it dropped from 103% to 57% of a core with identical results.
+
 ## Updating from the authors
 `git submodule update --remote apps/<name>` (after syncing the fork), then commit the new pointer.
 
