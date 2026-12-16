@@ -53,6 +53,35 @@ def app_arguments(app: dict, cfg, extra: list[str]) -> list[str]:
     return args
 
 
+def start_measure(seconds: float) -> None:
+    """HUB_MEASURE_SECONDS=N: print loop FPS / CPU / memory every 5 s and exit after N seconds."""
+    import threading
+    import time
+
+    from core import health, robust_capture, vcam
+
+    def run() -> None:
+        t0 = last_t = time.perf_counter()
+        last_cpu = time.process_time()
+        last = (0, 0, 0, 0)
+        while True:
+            time.sleep(5)
+            now, cpu = time.perf_counter(), time.process_time()
+            s = vcam.stats
+            cur = (s.app_frames, s.sent, s.repeated, robust_capture.RobustCapture.total_reads)
+            d = [c - p for c, p in zip(cur, last)]
+            dt = now - last_t
+            print(f"[measure] t={now - t0:3.0f}s loop_fps={d[0] / dt:5.1f} reads/s={d[3] / dt:5.1f} "
+                  f"out_fps={d[1] / dt:5.1f} repeated={100 * d[2] / d[1] if d[1] else 0:3.0f}% "
+                  f"cpu={100 * (cpu - last_cpu) / dt:4.0f}% rss={health.rss_mb():.0f}MB", flush=True)
+            last, last_t, last_cpu = cur, now, cpu
+            if now - t0 >= seconds:
+                print("[measure] done", flush=True)
+                os._exit(0)
+
+    threading.Thread(target=run, daemon=True, name="hub-measure").start()
+
+
 def main(argv: list[str]) -> None:
     config = load_config()
     if not argv or argv[0] not in config["apps"]:
@@ -63,6 +92,9 @@ def main(argv: list[str]) -> None:
         raise SystemExit(f"App non trovata: {root}. Esegui: git submodule update --init")
     os.chdir(root)
     sys.path.insert(0, str(root))
+    # e.g. VanishCam re-launches itself in a child process (to filter a MediaPipe log line). The hub's
+    # layers live in this process, so such apps must run in-process.
+    os.environ.update(app.get("env", {}))
 
     cfg = hub_config.CONFIG
     from core import health, robust_capture, vcam
@@ -76,8 +108,25 @@ def main(argv: list[str]) -> None:
     if app.get("mute") and not cfg.sound:
         mute(app["mute"])
 
+    if os.environ.get("HUB_PROFILE"):
+        from core import profiling
+        profiling.start(float(os.environ["HUB_PROFILE"]), os.environ.get("HUB_PROFILE_NAME", argv[0]), HUB / "logs" / "prof")
+    if os.environ.get("HUB_MEASURE_SECONDS"):
+        start_measure(float(os.environ["HUB_MEASURE_SECONDS"]))
+
+    rest = argv[1:]
+    pre = app.get("preselect")
+    if pre and "--mode" in rest and rest.index("--mode") + 1 < len(rest):
+        i = rest.index("--mode")
+        mode = rest[i + 1]
+        if mode not in pre["modes"]:
+            raise SystemExit(f"modo sconosciuto: {mode}; disponibili: {pre['modes']}")
+        del rest[i:i + 2]
+        # the app's own start menu is bypassed: its chooser function returns the requested mode
+        setattr(__import__(pre["module"]), pre["attr"], lambda *a, **k: mode)
+
     entry = root / app["entry"]
-    sys.argv = [str(entry), *app_arguments(app, cfg, argv[1:])]
+    sys.argv = [str(entry), *app_arguments(app, cfg, rest)]
     runpy.run_path(str(entry), run_name="__main__")
 
 

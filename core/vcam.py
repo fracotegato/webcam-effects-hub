@@ -4,15 +4,18 @@
 
   * the output size and FPS always come from the shared configuration, whatever the app asks for;
     frames of any other size are fitted (crop / letterbox / stretch) before sending;
-  * a dedicated sender thread pushes the newest frame to the device on a fixed clock. If the app
-    is slower than the target FPS the previous frame is repeated, so consumers (Teams, Zoom, OBS)
-    always see exactly ``fps`` frames per second instead of a stuttering variable rate;
+  * a dedicated sender thread pushes frames to the device on a fixed clock. A 2-frame jitter buffer
+    absorbs the app's timing jitter (otherwise two independent 30 Hz clocks drop/duplicate frames);
+    if the app is slower than the target FPS the previous frame is repeated, so consumers (Teams,
+    Zoom, OBS) always see exactly ``fps`` frames per second instead of a stuttering variable rate.
+    The price is about one frame (33 ms at 30 fps) of extra latency;
   * ``sleep_until_next_frame()`` keeps the app's own loop at the same rate (no busy spinning).
 """
 from __future__ import annotations
 
 import threading
 import time
+from collections import deque
 
 import numpy as np
 
@@ -51,8 +54,8 @@ class PacedCamera:
         self._fit = cfg.fit
         self._period = 1.0 / cfg.fps
         self._lock = threading.Lock()
-        self._frame = None
-        self._fresh = False
+        self._queue: deque = deque(maxlen=2)  # oldest frame is dropped if the app outruns the clock
+        self._last = None
         self._closed = False
         self._app_next = time.perf_counter()
         self._thread = threading.Thread(target=self._sender, daemon=True, name="vcam-sender")
@@ -64,8 +67,7 @@ class PacedCamera:
             frame = fit_frame(frame, self.width, self.height, self._fit)
         frame = np.ascontiguousarray(frame)
         with self._lock:
-            self._frame = frame.copy()  # the app may reuse its buffer
-            self._fresh = True
+            self._queue.append(frame.copy())  # the app may reuse its buffer
         stats.app_frames += 1
         stats.last_app_send = time.monotonic()
         beat_listener()
@@ -84,8 +86,10 @@ class PacedCamera:
         next_tick = time.perf_counter()
         while not self._closed:
             with self._lock:
-                frame, fresh = self._frame, self._fresh
-                self._fresh = False
+                fresh = bool(self._queue)
+                if fresh:
+                    self._last = self._queue.popleft()
+                frame = self._last
             if frame is not None:
                 try:
                     self._real.send(frame)

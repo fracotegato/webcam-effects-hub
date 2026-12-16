@@ -75,6 +75,7 @@ def _log(message: str) -> None:
 class RobustCapture:
     factory = cv2.VideoCapture  # the real capture class (overridable in tests)
     spec: Spec | None = None
+    total_reads = 0  # read() calls by apps, all instances (used by the measurement report)
 
     def __init__(self, index, apiPreference=None):
         self._index = index
@@ -246,6 +247,7 @@ class RobustCapture:
             self._start_worker(self._cap)
             self._monitor = threading.Thread(target=self._watch, daemon=True)
             self._monitor.start()
+        RobustCapture.total_reads += 1
         hooks.on_frame_read(self)
         wait = FRAME_WAIT if self._frame is not None else FIRST_FRAME_WAIT
         with self._cond:

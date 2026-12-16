@@ -119,6 +119,35 @@ class PacedCameraTests(unittest.TestCase):
         gaps = np.diff([t for t, _ in sent])
         self.assertLess(gaps.max(), 0.06)                               # no stutter
 
+    def test_app_timing_jitter_does_not_drop_or_duplicate_frames(self):
+        import random
+        random.seed(1)
+        cam = vcam.PacedCamera(width=96, height=54, fps=50)
+        marks = []
+        original = self.RealCam.send
+
+        def record(inst, frame):
+            marks.append(int(frame[0, 0, 0]))
+            original(inst, frame)
+
+        self.RealCam.send = record
+        try:
+            t = time.perf_counter()
+            for i in range(1, 101):              # app at 50 fps with +-6 ms jitter (clock phase unrelated)
+                cam.send(np.full((54, 96, 3), i, np.uint8))
+                t += 0.02
+                time.sleep(max(0, t + random.uniform(-0.006, 0.006) - time.perf_counter()))
+            time.sleep(0.1)
+        finally:
+            self.RealCam.send = original
+            cam.close()
+        unique = [m for i, m in enumerate(marks) if i == 0 or m != marks[i - 1]]
+        self.assertEqual(unique, sorted(unique))
+        skipped = unique[-1] - unique[0] + 1 - len(unique)
+        repeats = len(marks) - len(unique)
+        self.assertLessEqual(skipped, 2)         # (old design: ~25% of frames lost)
+        self.assertLessEqual(repeats, 5)
+
     def test_sleep_until_next_frame_paces_the_app(self):
         cam = vcam.PacedCamera(width=96, height=54, fps=50)
         start = time.perf_counter()

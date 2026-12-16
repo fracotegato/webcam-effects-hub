@@ -59,6 +59,9 @@
         "width": "--width",
         "height": "--height",
         "fps": "--fps"
+      },
+      "env": {
+        "VANISH_CAM_FILTERED_CHILD": "1"
       }
     },
     "memes": {
@@ -70,11 +73,44 @@
       "mute": "vanish_sound",
       "shortcuts": [
         {
-          "name": "Webcam Memes (Memes - Gojo - Sukuna)",
+          "name": "Webcam Memes (menu)",
           "args": [],
           "icon": "memes.ico"
+        },
+        {
+          "name": "Webcam Memes - Meme",
+          "args": [
+            "--mode",
+            "meme"
+          ],
+          "icon": "memes.ico"
+        },
+        {
+          "name": "Webcam Memes - Gojo",
+          "args": [
+            "--mode",
+            "gojo"
+          ],
+          "icon": "memes.ico"
+        },
+        {
+          "name": "Webcam Memes - Sukuna",
+          "args": [
+            "--mode",
+            "sukuna"
+          ],
+          "icon": "memes.ico"
         }
-      ]
+      ],
+      "preselect": {
+        "module": "webcam_domains",
+        "attr": "choose_effect",
+        "modes": [
+          "meme",
+          "gojo",
+          "sukuna"
+        ]
+      }
     },
     "gta": {
       "name": "GTA Webcam Effects",

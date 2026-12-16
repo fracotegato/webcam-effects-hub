@@ -47,10 +47,18 @@ output size, and the virtual camera always runs at exactly `fps`.
 - `health.py` - hang watchdog (stack dump in `logs/hang-*.txt` and automatic restart) and a once-a-minute
   `logs/health.log` with memory, threads, FPS and repeated-frame share, to spot leaks over long sessions.
 - `launch.py` - wires the above under an app and runs its entry script; sound muted unless `sound` is true.
+- `profiling.py` / `launch.py` env switches for measuring a real run: `HUB_MEASURE_SECONDS=40` prints loop FPS, output FPS,
+  repeated-frame share, CPU and memory every 5 s; `HUB_PROFILE=25` runs cProfile on the main loop and lists the hot spots.
+  (External samplers such as py-spy distort apps with many threads: measure without them first.)
 - `tests/` - `python -m unittest discover -s tests -t .`; `python -m tests.soak 60` simulates a camera that keeps hanging.
 
-Small changes in the forks: `webcam_memes/run3.py` and `gta_webcam_effects/gta_camera.py` read size / FPS from the
+Measured on this PC (1280x720 MJPG camera, output 960x540@30): every app holds 30.0 fps; VanishCam went from
+23.8 to 30.0 loop FPS in Naruto mode (CPU 101% -> 70%) and from 25-50% to 0% repeated frames.
+
+Small changes in the forks (`VANISH_SYNC_ANALYSIS=1` restores VanishCam's original inline analysis): `webcam_memes/run3.py` and `gta_webcam_effects/gta_camera.py` read size / FPS from the
 hub configuration (`try: import hub_config`), falling back to the original constants when run standalone.
+`vanish_webcam/async_recognizer.py` runs the 25-100 ms MediaPipe gesture/pose analysis on a worker thread so it no longer
+blocks the 33 ms video loop.
 
 ## Updating from the authors
 `git submodule update --remote apps/<name>` (after syncing the fork), then commit the new pointer.
