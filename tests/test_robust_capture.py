@@ -54,6 +54,7 @@ class RobustCaptureTests(unittest.TestCase):
         Fake.opens = 0
         Fake.plan = []
         rc.RobustCapture.factory = Fake
+        rc.RobustCapture.spec = None
 
     def test_streams_frames(self):
         cap = rc.RobustCapture(0)

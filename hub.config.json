@@ -1,0 +1,19 @@
+{
+  "_comment": "Defaults for every app. Override any key in hub.local.json (git-ignored).",
+  "width": 960,
+  "height": 540,
+  "fps": 30,
+  "fit": "crop",
+  "camera": {
+    "width": 1280,
+    "height": 720,
+    "fourcc": "MJPG"
+  },
+  "health": {
+    "stall_seconds": 4,
+    "hang_seconds": 30,
+    "max_restarts": 5,
+    "log": true
+  },
+  "sound": false
+}

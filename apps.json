@@ -9,13 +9,57 @@
       "requirements": "requirements.txt",
       "mute": "vanish_sound",
       "shortcuts": [
-        {"name": "VanishCam (menu)",    "args": [],                      "icon": "menu.ico"},
-        {"name": "VanishCam - Normal",  "args": ["--mode", "normal"],    "icon": "normal.ico"},
-        {"name": "VanishCam - Naruto",  "args": ["--mode", "naruto"],    "icon": "naruto.ico"},
-        {"name": "VanishCam - Particles","args": ["--mode", "particles"],"icon": "particles.ico"},
-        {"name": "VanishCam - Goku",    "args": ["--mode", "goku"],      "icon": "goku.ico"},
-        {"name": "VanishCam - Itachi",  "args": ["--mode", "itachi"],    "icon": "itachi.ico"}
-      ]
+        {
+          "name": "VanishCam (menu)",
+          "args": [],
+          "icon": "menu.ico"
+        },
+        {
+          "name": "VanishCam - Normal",
+          "args": [
+            "--mode",
+            "normal"
+          ],
+          "icon": "normal.ico"
+        },
+        {
+          "name": "VanishCam - Naruto",
+          "args": [
+            "--mode",
+            "naruto"
+          ],
+          "icon": "naruto.ico"
+        },
+        {
+          "name": "VanishCam - Particles",
+          "args": [
+            "--mode",
+            "particles"
+          ],
+          "icon": "particles.ico"
+        },
+        {
+          "name": "VanishCam - Goku",
+          "args": [
+            "--mode",
+            "goku"
+          ],
+          "icon": "goku.ico"
+        },
+        {
+          "name": "VanishCam - Itachi",
+          "args": [
+            "--mode",
+            "itachi"
+          ],
+          "icon": "itachi.ico"
+        }
+      ],
+      "size_args": {
+        "width": "--width",
+        "height": "--height",
+        "fps": "--fps"
+      }
     },
     "memes": {
       "name": "Webcam Memes",
@@ -25,7 +69,11 @@
       "requirements": "requirements.txt",
       "mute": "vanish_sound",
       "shortcuts": [
-        {"name": "Webcam Memes (Memes - Gojo - Sukuna)", "args": [], "icon": "memes.ico"}
+        {
+          "name": "Webcam Memes (Memes - Gojo - Sukuna)",
+          "args": [],
+          "icon": "memes.ico"
+        }
       ]
     },
     "gta": {
@@ -36,9 +84,27 @@
       "requirements": "requirements.txt",
       "mute": "vanish_sound",
       "shortcuts": [
-        {"name": "GTA Webcam (menu)",   "args": [],                    "icon": "gta.ico"},
-        {"name": "GTA Webcam - Wasted", "args": ["--mode", "wasted"],  "icon": "wasted.ico"},
-        {"name": "GTA Webcam - Wanted", "args": ["--mode", "wanted"],  "icon": "wanted.ico"}
+        {
+          "name": "GTA Webcam (menu)",
+          "args": [],
+          "icon": "gta.ico"
+        },
+        {
+          "name": "GTA Webcam - Wasted",
+          "args": [
+            "--mode",
+            "wasted"
+          ],
+          "icon": "wasted.ico"
+        },
+        {
+          "name": "GTA Webcam - Wanted",
+          "args": [
+            "--mode",
+            "wanted"
+          ],
+          "icon": "wanted.ico"
+        }
       ]
     },
     "crow": {
@@ -48,11 +114,22 @@
       "entry": "main.py",
       "requirements": "requirements.txt",
       "mute": null,
-      "args": ["--no-sound"],
       "shortcuts": [
-        {"name": "CrowVanishCam (Itachi Genjutsu)", "args": [], "icon": "crow.ico"}
-      ]
+        {
+          "name": "CrowVanishCam (Itachi Genjutsu)",
+          "args": [],
+          "icon": "crow.ico"
+        }
+      ],
+      "size_args": {
+        "width": "--width",
+        "height": "--height",
+        "fps": "--fps"
+      },
+      "mute_arg": "--no-sound"
     }
   },
-  "pip_replace": {"pygame": "pygame-ce"}
+  "pip_replace": {
+    "pygame": "pygame-ce"
+  }
 }

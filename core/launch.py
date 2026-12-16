@@ -1,9 +1,12 @@
-"""Run one of the bundled apps unmodified, with a self-healing webcam and no sound.
+"""Run one of the bundled apps with the shared camera, output and health layers.
 
     python core/launch.py <app-id> [app arguments...]
 
-The app's own code is never edited: we put its folder on sys.path, replace
-cv2.VideoCapture with RobustCapture, mute its sound module, then run its entry script.
+Apps are started through their own entry script. The hub puts its layers underneath them:
+  * cv2.VideoCapture      -> robust_capture.RobustCapture (self-healing, configured geometry)
+  * pyvirtualcam.Camera   -> vcam.PacedCamera (constant size and FPS)
+  * health watchdog       -> restart on hang, health log
+  * sound                 -> muted unless "sound": true in the configuration
 """
 from __future__ import annotations
 
@@ -15,6 +18,11 @@ from pathlib import Path
 
 HUB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HUB))
+sys.path.insert(1, str(HUB / "core"))  # lets the apps ``import hub_config``
+
+from core import hub_config  # noqa: E402
+
+sys.modules["hub_config"] = hub_config  # one shared instance for the apps
 
 
 def load_config() -> dict:
@@ -34,6 +42,17 @@ def mute(module_name: str) -> None:
     cls.close = lambda self, *a, **k: None
 
 
+def app_arguments(app: dict, cfg, extra: list[str]) -> list[str]:
+    """Arguments the shared configuration adds, unless the user passed the same flag."""
+    args = list(extra)
+    for key, flag in app.get("size_args", {}).items():
+        if flag not in args:
+            args += [flag, str(getattr(cfg, key))]
+    if app.get("mute_arg") and not cfg.sound and app["mute_arg"] not in args:
+        args.append(app["mute_arg"])
+    return args
+
+
 def main(argv: list[str]) -> None:
     config = load_config()
     if not argv or argv[0] not in config["apps"]:
@@ -45,13 +64,20 @@ def main(argv: list[str]) -> None:
     os.chdir(root)
     sys.path.insert(0, str(root))
 
-    from core import robust_capture
-    robust_capture.install()
-    if app.get("mute"):
+    cfg = hub_config.CONFIG
+    from core import health, robust_capture, vcam
+
+    robust_capture.STALL_SECONDS = cfg.health.stall_seconds
+    robust_capture.install(robust_capture.Spec(
+        capture_width=cfg.camera_width, capture_height=cfg.camera_height, fourcc=cfg.camera_fourcc,
+        fps=cfg.fps, out_width=cfg.width, out_height=cfg.height, fit=cfg.fit))
+    vcam.install(cfg)
+    health.install(cfg, HUB, [sys.executable, str(HUB / "core" / "launch.py"), *argv])
+    if app.get("mute") and not cfg.sound:
         mute(app["mute"])
 
     entry = root / app["entry"]
-    sys.argv = [str(entry), *app.get("args", []), *argv[1:]]
+    sys.argv = [str(entry), *app_arguments(app, cfg, argv[1:])]
     runpy.run_path(str(entry), run_name="__main__")
 
 

@@ -23,10 +23,34 @@ python hub.py shortcuts      # Desktop shortcuts with icons
 python hub.py run vanish --mode goku
 ```
 
+## One configuration for every app
+`hub.config.json` (override any key in the git-ignored `hub.local.json`):
+
+| key | default | meaning |
+|---|---|---|
+| `width`, `height` | 960 x 540 | size every app outputs (preview + virtual camera); must be even |
+| `fps` | 30 | constant output frame rate |
+| `fit` | `crop` | how other aspect ratios are fitted: `crop` (centre-crop), `letterbox` (black bars), `stretch` |
+| `camera.width/height/fourcc` | 1280 x 720 MJPG | what the webcam is asked for (MJPG keeps 30 fps on UVC cameras) |
+| `health.*` | see file | stall / hang timings and restart limit |
+| `sound` | `false` | sound effects on or off |
+
+Apps cannot override these: the camera is always opened with the configured mode, every frame is fitted to the
+output size, and the virtual camera always runs at exactly `fps`.
+
 ## What `core/` adds
-- `robust_capture.py` - replaces `cv2.VideoCapture`: frames are read on a dedicated thread and the camera
-  is reopened automatically if it stalls (previously a stalled `capture.read()` froze the app forever).
-- `launch.py` - runs an app's entry script unmodified with the above plus muted sound.
+- `robust_capture.py` - replaces `cv2.VideoCapture`: frames are read on a dedicated thread, the camera is reopened
+  automatically if it stalls (a stalled `capture.read()` used to freeze an app for good), and every frame is fitted
+  to the configured size / aspect ratio.
+- `vcam.py` - replaces `pyvirtualcam.Camera`: fixed size and FPS from a sender thread that repeats the last frame
+  when an app is slower than the target, so Teams/Zoom/OBS never see a variable frame rate.
+- `health.py` - hang watchdog (stack dump in `logs/hang-*.txt` and automatic restart) and a once-a-minute
+  `logs/health.log` with memory, threads, FPS and repeated-frame share, to spot leaks over long sessions.
+- `launch.py` - wires the above under an app and runs its entry script; sound muted unless `sound` is true.
+- `tests/` - `python -m unittest discover -s tests -t .`; `python -m tests.soak 60` simulates a camera that keeps hanging.
+
+Small changes in the forks: `webcam_memes/run3.py` and `gta_webcam_effects/gta_camera.py` read size / FPS from the
+hub configuration (`try: import hub_config`), falling back to the original constants when run standalone.
 
 ## Updating from the authors
 `git submodule update --remote apps/<name>` (after syncing the fork), then commit the new pointer.
