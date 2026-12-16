@@ -101,7 +101,8 @@ def load_icon(name: str, size: int):
     try:
         import numpy as np
         from PIL import Image
-        image = Image.open(HUB / "icons" / name).convert("RGBA").resize((size, size))
+        with Image.open(HUB / "icons" / name) as icon:
+            image = icon.convert("RGBA").resize((size, size))
         return np.asarray(image)[:, :, [2, 1, 0, 3]]
     except Exception:
         return None

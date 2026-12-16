@@ -131,7 +131,7 @@ class BrokerFlowTests(unittest.TestCase):
         b.select(self.solo)
         self.assertTrue(self.wait(lambda: "fechou" in b.status()["message"], 10))
         self.assertIsNone(b.status()["starting"])
-        self.assertEqual(self.last(), (GRAY,)*3)
+        self.assertTrue(self.wait(lambda: self.last() == (GRAY,)*3, 5))         # the plain camera keeps going
 
     def test_stale_app_output_falls_back_to_the_camera(self):
         b = self.broker
