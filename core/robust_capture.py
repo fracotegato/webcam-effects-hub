@@ -49,12 +49,12 @@ _GEOMETRY_PROPS = (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT, cv2.CAP_
 @dataclass(frozen=True)
 class Spec:
     """What the camera is asked for and what every app receives."""
-    capture_width: int = 1280
-    capture_height: int = 720
+    capture_width: int = 1920
+    capture_height: int = 1080
     fourcc: str = "MJPG"
     fps: int = 30
-    out_width: int = 960
-    out_height: int = 540
+    out_width: int = 1920
+    out_height: int = 1080
     fit: str = "crop"
 
 
@@ -141,8 +141,8 @@ class RobustCapture:
             got = (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
                    cap.get(cv2.CAP_PROP_FPS))
             if got[:2] != (spec.capture_width, spec.capture_height):
-                _log(f"La webcam ha scelto {got[0]}x{got[1]}@{got[2]:.0f} invece di "
-                     f"{spec.capture_width}x{spec.capture_height}: adatto ogni frame a "
+                _log(f"The webcam chose {got[0]}x{got[1]}@{got[2]:.0f} instead of "
+                     f"{spec.capture_width}x{spec.capture_height}: fitting every frame to "
                      f"{spec.out_width}x{spec.out_height} ({spec.fit}).")
         except Exception:
             pass
@@ -224,7 +224,7 @@ class RobustCapture:
             if idle > STALL_SECONDS and not self._closed:
                 if not self._stalled:
                     self._stalled = True
-                    _log("Segnale perso, provo a riconnettere la webcam...")
+                    _log("Signal lost, trying to reconnect the webcam...")
                 old = self._cap
                 self._cap = None
                 self._last_ts = 0.0
@@ -232,7 +232,7 @@ class RobustCapture:
                 self._start_worker(None)
             elif self._stalled and time.monotonic() - self._last_frame < 1.0:
                 self._stalled = False
-                _log("Webcam ripristinata.")
+                _log("Webcam restored.")
 
     # ------------------------------------------------------------------ cv2 API
     def isOpened(self) -> bool:

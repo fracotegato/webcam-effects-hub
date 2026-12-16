@@ -25,12 +25,12 @@ class HealthConfig:
 
 @dataclass(frozen=True)
 class Config:
-    width: int = 960
-    height: int = 540
+    width: int = 1920
+    height: int = 1080
     fps: int = 30
     fit: str = "crop"
-    camera_width: int = 1280
-    camera_height: int = 720
+    camera_width: int = 1920
+    camera_height: int = 1080
     camera_fourcc: str = "MJPG"
     camera_index: int = 0     # webcam the panel opens (HUB_CAMERA_INDEX overrides, for tests)
     preview: bool = True      # effect windows shown when the panel starts (toggle in the panel)
@@ -66,7 +66,7 @@ def from_dict(data: dict) -> Config:
     fourcc = str(camera.get("fourcc", "MJPG"))
     if len(fourcc) != 4:
         raise ValueError(f"hub config: camera.fourcc must have 4 characters, got {fourcc!r}")
-    width, height = _positive_int("width", data.get("width", 960)), _positive_int("height", data.get("height", 540))
+    width, height = _positive_int("width", data.get("width", 1920)), _positive_int("height", data.get("height", 1080))
     if width % 2 or height % 2:
         raise ValueError("hub config: width and height must be even (video encoders/virtual camera)")
     return Config(
@@ -74,8 +74,8 @@ def from_dict(data: dict) -> Config:
         height=height,
         fps=_positive_int("fps", data.get("fps", 30)),
         fit=fit,
-        camera_width=_positive_int("camera.width", camera.get("width", 1280)),
-        camera_height=_positive_int("camera.height", camera.get("height", 720)),
+        camera_width=_positive_int("camera.width", camera.get("width", 1920)),
+        camera_height=_positive_int("camera.height", camera.get("height", 1080)),
         camera_fourcc=fourcc,
         camera_index=int(camera.get("index", 0)),
         preview=bool(data.get("preview", True)),

@@ -105,11 +105,11 @@ def start_measure(seconds: float) -> None:
 def main(argv: list[str]) -> None:
     config = load_config()
     if not argv or argv[0] not in config["apps"]:
-        raise SystemExit(f"uso: launch.py <{'|'.join(config['apps'])}> [argomenti]")
+        raise SystemExit(f"usage: launch.py <{'|'.join(config['apps'])}> [arguments]")
     app = config["apps"][argv[0]]
     root = app_root(app)
     if not root.is_dir():
-        raise SystemExit(f"App non trovata: {root}. Esegui: git submodule update --init")
+        raise SystemExit(f"App not found: {root}. Run: git submodule update --init")
     os.chdir(root)
     sys.path.insert(0, str(root))
     # e.g. VanishCam re-launches itself in a child process (to filter a MediaPipe log line). The hub's
@@ -145,7 +145,7 @@ def main(argv: list[str]) -> None:
         i = rest.index("--mode")
         mode = rest[i + 1]
         if mode not in pre["modes"]:
-            raise SystemExit(f"modo sconosciuto: {mode}; disponibili: {pre['modes']}")
+            raise SystemExit(f"unknown mode: {mode}; available: {pre['modes']}")
         del rest[i:i + 2]
         # the app's own start menu is bypassed: its chooser function returns the requested mode
         setattr(__import__(pre["module"]), pre["attr"], lambda *a, **k: mode)
@@ -154,7 +154,7 @@ def main(argv: list[str]) -> None:
     sys.argv = [str(entry), *app_arguments(app, cfg, rest)]
     if os.environ.get("HUB_SUPERVISED") == "1":
         install_menu_key()
-        print("[Hub] H: menu do hub (troca de app). N/B/1-9: troca de efeito dentro da app, se suportado.", flush=True)
+        print("[Hub] H: hub menu (switch app). N/B/1-9: switch effect inside the app, if supported.", flush=True)
     code = 0
     try:
         runpy.run_path(str(entry), run_name="__main__")

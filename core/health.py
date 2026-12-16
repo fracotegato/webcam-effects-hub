@@ -120,12 +120,12 @@ class Health:
             faulthandler.dump_traceback(file=handle, all_threads=True)
         restarts = int(os.environ.get("HUB_RESTARTS", "0"))
         if restarts >= self.cfg.max_restarts:
-            print(f"[Hub] App bloccata di nuovo ({restarts} riavvii): mi fermo. Dettagli: {dump}",
+            print(f"[Hub] App hung again ({restarts} restarts): giving up. Details: {dump}",
                   file=sys.stderr, flush=True)
             self._exit(2)
             return
-        print(f"[Hub] L'app non risponde da {idle:.0f}s: riavvio ({restarts + 1}/{self.cfg.max_restarts}). "
-              f"Dettagli: {dump}", file=sys.stderr, flush=True)
+        print(f"[Hub] The app has not responded for {idle:.0f}s: restarting ({restarts + 1}/{self.cfg.max_restarts}). "
+              f"Details: {dump}", file=sys.stderr, flush=True)
         if self._restart_hook is not None:
             self._restart_hook(restarts + 1)
         else:

@@ -28,10 +28,10 @@ python hub.py run vanish --mode goku
 
 | key | default | meaning |
 |---|---|---|
-| `width`, `height` | 960 x 540 | size every app outputs (preview + virtual camera); must be even |
+| `width`, `height` | 1920 x 1080 | size every app outputs (preview + virtual camera); must be even |
 | `fps` | 30 | constant output frame rate |
 | `fit` | `crop` | how other aspect ratios are fitted: `crop` (centre-crop), `letterbox` (black bars), `stretch` |
-| `camera.width/height/fourcc` | 1280 x 720 MJPG | what the webcam is asked for (MJPG keeps 30 fps on UVC cameras) |
+| `camera.width/height/fourcc` | 1920 x 1080 MJPG | what the webcam is asked for (MJPG keeps 30 fps on UVC cameras) |
 | `health.*` | see file | stall / hang timings and restart limit |
 | `sound` | `false` | sound effects on or off |
 
@@ -52,8 +52,7 @@ output size, and the virtual camera always runs at exactly `fps`.
   (External samplers such as py-spy distort apps with many threads: measure without them first.)
 - `tests/` - `python -m unittest discover -s tests -t .`; `python -m tests.soak 60` simulates a camera that keeps hanging.
 
-Measured on this PC (1280x720 MJPG camera, output 960x540@30): every app holds 30.0 fps; VanishCam went from
-23.8 to 30.0 loop FPS in Naruto mode (CPU 101% -> 70%) and from 25-50% to 0% repeated frames.
+Measured on this PC (integrated 1920x1080 MJPG webcam, output 1920x1080@30, panel + all 4 apps): output stays at 30.0 fps, longest gap 38 ms, no gap above 100 ms across 7 effect/app switches. Standalone CPU per app, share of one core, 540p -> 1080p: VanishCam 70 -> 104 %, Memes 84 -> 113 %, GTA 47 -> 91 %, CrowVanishCam 133 -> 189 %; all keep 30 fps. Lower `width`/`height` in `hub.local.json` for a weaker PC. Before the async analysis, VanishCam Naruto ran at 23.8 loop FPS with 52% repeated frames; now 30.0 and 0%.
 
 Small changes in the forks (`VANISH_SYNC_ANALYSIS=1` restores VanishCam's original inline analysis): `webcam_memes/run3.py` and `gta_webcam_effects/gta_camera.py` read size / FPS from the
 hub configuration (`try: import hub_config`), falling back to the original constants when run standalone.
@@ -83,7 +82,7 @@ Measured on the real webcam with all 4 apps switched in one session: 3631 output
 ## Switching mode without closing the app
 Inside the preview window of **VanishCam**, **GTA Webcam** and **Webcam Memes**: `N` next mode, `B` previous mode, `1`-`9` pick a mode
 directly (VanishCam: 1=normal, 2=naruto, 3=particles, 4=goku, 5=itachi; GTA: 1=wasted, 2=wanted, 3=vice, 4=vice_local,
-Memes: 1=meme, 2=gojo, 3=sukuna; GTA only the ones that are ready - VICE AI needs an OpenAI key, VICE Locale its GPU runtime; in VICE Locale the digits stay
+Memes: 1=meme, 2=gojo, 3=sukuna; GTA only the ones that are ready - VICE AI needs an OpenAI key, VICE Local its GPU runtime; in VICE Local the digits stay
 the strength keys, use `N`/`B` there). The webcam, the OBS virtual camera and (VanishCam) the captured background and the
 fullscreen choice are kept, so the feed to Teams/Zoom/OBS never drops; only the effect's models are rebuilt, which
 pauses the picture for about 0.2-1 s (the last frame is repeated meanwhile). Implemented in the forks:
@@ -100,3 +99,7 @@ about one core); on a recorded 25 s clip it dropped from 103% to 57% of a core w
 The upstream projects carry no license file. This repo contains only our own code; the apps are
 referenced as submodules of forks. VanishCam's packaged EXEs use the author's online license service -
 only the local Python version is used here.
+
+## Language
+Console output, logs, error messages, on-screen text in the apps and the docs are in English (the forks translate the Italian of the originals; 
+on-screen text is plain ASCII because OpenCV fonts have no accents). The panel of the hub is in Portuguese. Left as the authors wrote them: the fake notification cards of the Gojo effect and the Italian WASTED captions (effect content), file names such as `AVVIA_GTA.bat`, and code comments.

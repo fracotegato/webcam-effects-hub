@@ -15,8 +15,8 @@ from tests.test_robust_capture import Fake
 class ConfigTests(unittest.TestCase):
     def test_defaults_match_the_repo_file(self):
         cfg = hub_config.load()
-        self.assertEqual((cfg.width, cfg.height, cfg.fps, cfg.fit), (960, 540, 30, "crop"))
-        self.assertEqual((cfg.camera_width, cfg.camera_height, cfg.camera_fourcc), (1280, 720, "MJPG"))
+        self.assertEqual((cfg.width, cfg.height, cfg.fps, cfg.fit), (1920, 1080, 30, "crop"))
+        self.assertEqual((cfg.camera_width, cfg.camera_height, cfg.camera_fourcc), (1920, 1080, "MJPG"))
         self.assertFalse(cfg.sound)
 
     def test_local_override_merges(self):

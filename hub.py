@@ -31,7 +31,7 @@ def pick(names: list[str]) -> list[str]:
     names = names or list(CONFIG["apps"])
     unknown = [n for n in names if n not in CONFIG["apps"]]
     if unknown:
-        raise SystemExit(f"app sconosciute: {unknown}; disponibili: {list(CONFIG['apps'])}")
+        raise SystemExit(f"unknown apps: {unknown}; available: {list(CONFIG['apps'])}")
     return names
 
 
@@ -58,7 +58,7 @@ def setup(names: list[str]) -> None:
         req = adapted_requirements(app_id, app)
         subprocess.run([str(py), "-m", "pip", "install", "--upgrade", "pip"], check=True)
         subprocess.run([str(py), "-m", "pip", "install", "-r", str(req)], check=True)
-        print(f"[hub] {app['name']}: pronto ({py})")
+        print(f"[hub] {app['name']}: ready ({py})")
 
 
 def hub_shortcut() -> None:
@@ -76,7 +76,7 @@ def hub_shortcut() -> None:
         "$s.Save()",
     ]
     subprocess.run(["powershell", "-NoProfile", "-Command", "; ".join(ps)], check=True)
-    print("[hub] Atalho 'Webcam Effects Hub' criado no Desktop.")
+    print("[hub] 'Webcam Effects Hub' shortcut created on the Desktop.")
 
 
 def shortcuts(names: list[str]) -> None:
@@ -95,7 +95,7 @@ def shortcuts(names: list[str]) -> None:
                 "$s.Save()",
             ]
     subprocess.run(["powershell", "-NoProfile", "-Command", "; ".join(ps)], check=True)
-    print("[hub] Collegamenti creati sul Desktop.")
+    print("[hub] Shortcuts created on the Desktop.")
 
 
 def main(argv: list[str]) -> None:
