@@ -1,0 +1,5 @@
+# Packages the hub's own tests need (the apps' packages are not required: tests use a fake app and a fake camera).
+numpy>=2.0,<3
+opencv-python>=4.12   # the full build: the fake app calls cv2.waitKey, which the headless build lacks
+pyvirtualcam>=0.15,<1
+pillow>=10.1

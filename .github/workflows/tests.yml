@@ -1,0 +1,52 @@
+name: tests
+
+# Runs the hub's own tests on every push and pull request (no webcam, OBS or submodules needed: the tests use a fake
+# camera and a fake app), and checks that the PowerShell scripts parse.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4          # no submodules on purpose: the hub's tests do not need the apps
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install test requirements
+        run: python -m pip install -r requirements-ci.txt
+      - name: Run the tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+  scripts:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell scripts parse without errors
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in 'setup.ps1', 'install.ps1', 'installer/build.ps1') {
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errs) | Out-Null
+            if ($errs.Count) { $errs | ForEach-Object { Write-Error "${f}: $_" }; $bad++ } else { Write-Host "ok  $f" }
+          }
+          if ($bad) { exit 1 }
